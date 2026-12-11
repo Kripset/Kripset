@@ -28,6 +28,13 @@ extrapolation and partial Route-3 preserved-structure/level evidence channels.
 It does **not** yet estimate dynamics from telemetry, infer onset/drift bases,
 solve full constrained sets, or calibrate real-system evidence.
 
+The provisional **RSR-grounded monitoring layer** adds reference-set
+compatibility, a lifetime-budgeted update ledger, and linear capability-gap
+intervals. It is not an anomaly detector and does not claim that nominal RSR set
+coverage alone calibrates arbitrary reference-verdict error. See the
+[monitoring specification](docs/RSR_GROUNDED_MONITORING.md) and its explicit
+assumptions and evidence boundary.
+
 Run the isolated synthetic Route-2 study:
 
 ```bash
@@ -55,6 +62,7 @@ src/krisps/{system,workload,...}.py
                                             not an RSR implementation
 docs/RSR_SOURCE_AUDIT.md                    source equations and transfer analysis
 docs/CANDIDATE_FORMALIZATION.md             implemented subset and cloud hypotheses
+docs/RSR_GROUNDED_MONITORING.md             provisional Layer-2 decisions and limits
 docs/EXPERIMENT_PLAN.md                     validation protocol and completion gates
 docs/RESEARCH_MANUSCRIPT.md                 working manuscript and tiny pilot result
 docs/DELIVERABLE_GAP_REGISTER.md            five outputs and remaining gates

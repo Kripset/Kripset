@@ -10,6 +10,8 @@ import yaml
 
 from .experiment import run_experiments
 
+logger = logging.getLogger(__name__)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="krisps-monitor")
@@ -22,4 +24,4 @@ def main() -> None:
     with args.config.open(encoding="utf-8") as handle:
         config = yaml.safe_load(handle)
     summary = run_experiments(config, args.output)
-    logging.info("wrote %d scenario/method summary rows to %s", len(summary), args.output)
+    logger.info("wrote %d scenario/method summary rows to %s", len(summary), args.output)

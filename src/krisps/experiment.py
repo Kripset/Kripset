@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -12,9 +12,9 @@ from .baselines import static_baseline, workload_conditioned
 from .domain import TruthLabel
 from .evaluation import binary_metrics, bootstrap_mean_interval, detection_delay
 from .interventions import SystemParameters, intervene
+from .reporting import plot_comparison, plot_trajectory
 from .system import make_frames, process_task
 from .workload import generate_workload
-from .reporting import plot_comparison, plot_trajectory
 
 SCENARIOS = {
     "none": ("stable", "none"),
@@ -58,9 +58,7 @@ def simulate_scenario(name: str, seed: int, pre_tasks: int = 500, post_tasks: in
                 for kind in ("configuration_shift", "capability_loss"):
                     params, new_events = intervene(params, kind, task.time)
                     events.extend(new_events)
-            elif change_kind == "loss_then_recovery":
-                params, events = intervene(params, "capability_loss", task.time)
-            elif change_kind == "gradual_capability_loss":
+            elif change_kind == "loss_then_recovery" or change_kind == "gradual_capability_loss":
                 params, events = intervene(params, "capability_loss", task.time)
             else:
                 params, events = intervene(params, change_kind, task.time)
@@ -126,7 +124,7 @@ def run_experiments(config: dict, output: Path) -> pd.DataFrame:
                                 "workload_changed": bool(truth_row.workload_changed.any()),
                                 "structure_changed": bool(truth_row.structure_changed.any()),
                                 "capability_improved": bool(truth_row.capability_improved.any()),
-                                "evaluated_tasks": int(len(predicted))})
+                                "evaluated_tasks": len(predicted)})
                 records.append(metrics)
     results = pd.DataFrame(records)
     results.to_csv(output / "replicate_metrics.csv", index=False)
