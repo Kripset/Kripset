@@ -49,4 +49,17 @@ The CLI writes raw observations and truth labels separately, replicate-level met
 
 ## Current status
 
-This is Phase I: a transparent synthetic system, workload scenarios, interventions, two baseline comparators, and a paired evaluation harness. It does not contain an RSR implementation. See [the model note](docs/MODEL.md) and [research decisions](RESEARCH_DECISIONS.md).
+This is an early research scaffold, not a completed research package. It has a transparent synthetic system, workload scenarios, scheduled interventions, two baseline comparators, and a paired evaluation harness. It does not contain an RSR implementation or validate the candidate formalization. See [the synthetic model](docs/MODEL.md), [candidate formalization](docs/CANDIDATE_FORMALIZATION.md), [experimental plan](docs/EXPERIMENT_PLAN.md), and [research decisions](RESEARCH_DECISIONS.md).
+
+## Explicitly incomplete
+
+- The original protocol and equation document have not yet been audited against
+  the candidate definitions. No code here should be described as implementing RSR.
+- The current comparators are intentionally basic; there is no calibrated online
+  change detector, support/abstention implementation, attribution model, or
+  operational trace replay.
+- The expanded workload, recovery, gradual-loss, and compound-change scenarios
+  are generator coverage only; they have not been run or evaluated in this environment.
+- There is no identifiability analysis, formal proof, reproducible paper package,
+  or external validity evidence. The candidate formalization makes assumptions
+  visible; it does not establish novelty or theoretical guarantees.

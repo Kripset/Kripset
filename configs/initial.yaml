@@ -12,3 +12,13 @@ scenarios:
   - configuration_shift
   - mixed_workload_and_loss
   - composition_shift
+  - workload_spike
+  - workload_complexity_shift
+  - workload_bursty
+  - workload_seasonal
+  - workload_mixed
+  - capacity_reduction
+  - efficiency_improvement
+  - loss_then_recovery
+  - workload_and_configuration_and_loss
+  - gradual_capability_loss

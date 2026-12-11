@@ -24,6 +24,16 @@ SCENARIOS = {
     "configuration_shift": ("stable", "configuration_shift"),
     "mixed_workload_and_loss": ("increasing", "capability_loss"),
     "composition_shift": ("composition_shift", "none"),
+    "workload_spike": ("spike", "none"),
+    "workload_complexity_shift": ("complexity_shift", "none"),
+    "workload_bursty": ("bursty", "none"),
+    "workload_seasonal": ("seasonal", "none"),
+    "workload_mixed": ("mixed", "none"),
+    "capacity_reduction": ("stable", "capacity_reduction"),
+    "efficiency_improvement": ("stable", "efficiency_improvement"),
+    "loss_then_recovery": ("stable", "loss_then_recovery"),
+    "workload_and_configuration_and_loss": ("mixed", "workload_and_configuration_and_loss"),
+    "gradual_capability_loss": ("stable", "gradual_capability_loss"),
 }
 
 
@@ -37,19 +47,43 @@ def simulate_scenario(name: str, seed: int, pre_tasks: int = 500, post_tasks: in
     rng = np.random.default_rng(seed)
     tasks = generate_workload(profile, n_total, rng, change_at=pre_tasks)
     params = SystemParameters()
+    baseline_capability = params.capability
+    baseline_structure = params
     rows: list[dict] = []
     labels: list[TruthLabel] = []
     for task in tasks:
         events = []
         if task.time == pre_tasks:
-            params, events = intervene(params, change_kind, task.time)
+            if change_kind == "workload_and_configuration_and_loss":
+                for kind in ("configuration_shift", "capability_loss"):
+                    params, new_events = intervene(params, kind, task.time)
+                    events.extend(new_events)
+            elif change_kind == "loss_then_recovery":
+                params, events = intervene(params, "capability_loss", task.time)
+            elif change_kind == "gradual_capability_loss":
+                params, events = intervene(params, "capability_loss", task.time)
+            else:
+                params, events = intervene(params, change_kind, task.time)
+        recovery_time = pre_tasks + max(1, post_tasks // 2)
+        if change_kind == "loss_then_recovery" and task.time == recovery_time:
+            params, recovery_events = intervene(params, "capability_recovery", task.time)
+            events.extend(recovery_events)
+        gradual_step = max(1, post_tasks // 4)
+        if (change_kind == "gradual_capability_loss" and task.time >= pre_tasks
+                and (task.time - pre_tasks) % gradual_step == 0 and task.time != pre_tasks):
+            params, gradual_events = intervene(params, "capability_loss", task.time)
+            events.extend(gradual_events)
         rows.append(process_task(task, params, rng, noise_scale=noise_scale))
         labels.append(TruthLabel(
             time=task.time,
             workload_changed=profile != "stable" and task.time >= pre_tasks,
-            structure_changed=change_kind != "none" and task.time >= pre_tasks,
-            capability_degraded=change_kind == "capability_loss" and task.time >= pre_tasks,
-            capability_improved=change_kind == "capability_gain" and task.time >= pre_tasks,
+            structure_changed=(
+                params.efficiency != baseline_structure.efficiency
+                or params.resource_capacity != baseline_structure.resource_capacity
+                or params.configuration_bias != baseline_structure.configuration_bias
+            ) and task.time >= pre_tasks,
+            capability_degraded=params.capability < baseline_capability and task.time >= pre_tasks,
+            capability_improved=params.capability > baseline_capability and task.time >= pre_tasks,
             event_ids=tuple(event.event_id for event in events),
         ))
     return make_frames(rows, labels)
@@ -85,9 +119,14 @@ def run_experiments(config: dict, output: Path) -> pd.DataFrame:
             for result in methods:
                 predicted = result.predictions.alert.to_numpy(dtype=bool)
                 metrics = binary_metrics(degraded, predicted)
+                truth_row = truth.loc[truth.time >= pre]
                 metrics.update({"scenario": scenario, "replicate": replicate, "seed": run_seed,
                                 "method": result.model_name,
-                                "detection_delay": detection_delay(degraded, predicted)})
+                                "detection_delay": detection_delay(degraded, predicted),
+                                "workload_changed": bool(truth_row.workload_changed.any()),
+                                "structure_changed": bool(truth_row.structure_changed.any()),
+                                "capability_improved": bool(truth_row.capability_improved.any()),
+                                "evaluated_tasks": int(len(predicted))})
                 records.append(metrics)
     results = pd.DataFrame(records)
     results.to_csv(output / "replicate_metrics.csv", index=False)

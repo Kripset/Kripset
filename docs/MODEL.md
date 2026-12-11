@@ -28,7 +28,7 @@ Workload profiles modify \(w_i\) only. Interventions modify named entries of \(\
 
 ## Limitations and next mathematical audit
 
-- The simulation uses independent tasks and simplified response equations; it has no queues, feedback, persistent memory, multi-agent coordination, or within-system temporal dynamics yet.
+- The simulation uses independent tasks and simplified response equations; it has no queues, feedback, persistent memory, or multi-agent coordination. Scheduled interventions can create basic temporal regimes, but not realistic within-system dynamics.
 - The first workload-conditioned model is a linear regression fit on pre-change observations. It can fail when the workload/performance relationship changes structurally.
 - Alert threshold calibration, uncertainty intervals, workload composition leakage, and dependent task streams need investigation before drawing conclusions.
 - No reference-validity set, preserved-subspace assumption, or original RSR theorem is implemented here.
