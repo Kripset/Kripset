@@ -1,0 +1,14 @@
+seed: 20261210
+replicates: 40
+pre_tasks: 500
+post_tasks: 500
+alert_threshold: 3.0
+noise_scale: 1.0
+scenarios:
+  - none
+  - workload_only
+  - capability_loss
+  - capability_gain
+  - configuration_shift
+  - mixed_workload_and_loss
+  - composition_shift
