@@ -1,68 +1,68 @@
-# Experimental validation plan
+# RSR validation plan for autonomous software systems
 
-This is the evidence plan for a research benchmark, not a claim that the present
-prototype has passed it.
+This is a proposed protocol. The current Route-2 mechanism benchmark is not a
+confirmatory or operational validation study.
 
-## Experimental factors
+## Target estimand and units
 
-| Factor | Controlled levels / cases | Required comparison |
+Primary unit: a versioned service/agent family under one predeclared workload and
+environment distribution. Primary estimand: the no-change counterfactual
+equilibrium state `m0` at a named evaluation time, conditional on the stated
+intervention and time scale. State variables, scale matrix, equilibrium test,
+and intervention semantics must be frozen before any model fit. If no defensible
+equilibrium or counterfactual exists, do not apply the linear RSR model.
+
+## Simulation factors
+
+| Factor | Levels | What it falsifies/tests |
 |---|---|---|
-| Workload | Stable, gradual demand, abrupt complexity, category mix, bursty, seasonal, unseen support | False degradation and abstention rates |
-| System change | Capability loss/gain, efficiency, configuration, tool/model version | Correct separation of outcome change and capability estimand |
-| Timing | Abrupt, gradual, transient, delayed, repeated | Detection delay and recovery behaviour |
-| Interactions | Workload + degradation; configuration + gain/loss; environment + capacity | Attribution confusion and uncertainty calibration |
-| Data quality | Missing covariates, noisy labels, metric-definition drift, selection bias | Robustness and explicit failure/abstention |
-| Scale | Independent tasks, autocorrelation, queues, concurrent agents, feedback | Calibration and operating characteristics under dependence |
+| Shared alteration | none to fully common across cohort | Route-2 value versus cohort baselines |
+| Forcing offset `b` | zero, small, comparable to structural term, dominant | A3 and offset-aware recovery |
+| Dynamics estimation error | exact, moderate, near `sigma_min(A')` | set coverage and boundedness conditions |
+| Cohort shift | same distribution, workload-matched, selected/nonexchangeable | conformal transfer assumptions |
+| Dynamics | linear stable, nonlinear local approximation, transient/non-equilibrium | state-space applicability |
+| Intervention path | abrupt, staged low-rank, wrong growth law, multiple changes | Route-1 trajectory assumptions |
+| Environment | fixed, workload mixture shift, upstream dependency shift | counterfactual definition and confounding |
+| Evidence channels | independent/overlapping, exact/noisy, violated premise | Route-3 coverage ledger |
 
-## Baselines
+## Comparators
 
-Use at least: fixed unconditional control limits; workload-conditioned regression;
-an online change detector (e.g. CUSUM/EWMA calibrated to the same false-alarm
-budget); and the proposed reference-validity method. Include an oracle workload
-model only as an upper bound, never as a deployable competitor. All methods receive
-the same permitted observables and have thresholds tuned on separate calibration
-seeds. Report both fixed-threshold and matched-operating-point results.
+At minimum compare against: (1) adapted/current state; (2) healthy cohort median;
+(3) cohort mean-shift; (4) matched/synthetic control; (5) version replay or a
+validated digital-twin oracle where available; (6) workload-conditioned model;
+and (7) true counterfactual oracle for simulation only. RSR must not be compared
+only with a deliberately weak static baseline.
 
-## Metrics
+## Outcomes
 
-Report per independent replicate and aggregate uncertainty for: false degradation
-rate on no-loss scenarios; recall/power by effect size; time-to-detection; missed
-degradation; false improvement; abstention/not-comparable rate; cause-attribution
-confusion (only where a cause is identifiable); interval coverage and width;
-calibration error; and compute/data overhead. Break out supported vs unsupported
-contexts. Do not pool task rows as independent replicates when temporal dependence
-exists.
+Primary: held-out set coverage against nominal levels; relative set diameter;
+fraction bounded; median per-target reference error; paired per-replicate error
+ratio against the strongest comparator; and fraction of targets improved. Report
+each generator and assumption regime separately. Secondary: effect of state
+dimension, offset size, condition number, dynamics estimation error, calibration
+sample size, cohort size, intervention drift law, and violations of exchangeability.
 
-## Protocol safeguards
+Follow the source protocol's rigor: report replicate-level medians, prespecify
+which metrics/contrasts are confirmatory, use exact paired tests with familywise
+multiplicity correction, and bootstrap per-target win share at the replicate level.
+If using conformal bounds, reserve disjoint estimation/calibration/test data and
+state exchangeability assumptions. Never tune the decision threshold or state
+scaling on the held-out targets.
 
-1. Freeze scenario definitions, metrics, primary endpoints, practical effect size,
-   and analysis code before the final evaluation runs.
-2. Split random seeds into method-calibration, development, and held-out evaluation
-   sets. Never tune thresholds on reported evaluation seeds.
-3. Pair methods on identical task streams, noise seeds where scientifically
-   appropriate, and intervention schedules.
-4. Test negative controls (workload-only, benign configuration shift, improvement)
-   and positive controls (known capability loss).
-5. Add property-based checks for invariances: workload-only changes do not change
-   latent capability; relabeling task order does not change population estimands;
-   out-of-support observations trigger abstention rather than confident transfer.
-6. Publish generator parameters, environment lockfile, raw synthetic data, seeds,
-   and limitations with every report.
+## Gates
 
-## Completion gates
+- **A. Source fidelity:** independently check the master identity, alteration
+  set, ellipsoid algebra, Route-2 error identity, and finite-sample quantile.
+- **B. Mechanism:** noiseless generated systems satisfy identities and true
+  references belong to the sets whenever the stipulated bounds hold.
+- **C. Robustness:** quantify failure under offset, estimation error, instability,
+  nonlinearity, workload shift, and cohort shift; report abstention/unbounded sets.
+- **D. Baseline challenge:** RSR improves a useful outcome over the strongest
+  cohort/replay comparator under prespecified conditions, not merely over K0.
+- **E. Software-system replay:** test on controlled rollout/canary or de-identified
+  traces with a defensible no-change counterfactual and instrumented inputs.
+- **F. Publication:** source-linked equations, complete code and configs, raw
+  synthetic outputs, seeds/hashes, negative results, and a source-supported
+  novelty review.
 
-- **G0 — Source audit:** original protocol/equations mapped to an implementation
-  specification; unresolved terms are listed.
-- **G1 — Formalization:** estimand, assumptions, validity conditions, uncertainty,
-  and decision rules specified and reviewed for identifiability.
-- **G2 — Implementation:** RSR implementation (only after G0/G1), versioned
-  baselines, data schemas, deterministic runner, and tests.
-- **G3 — Synthetic benchmark:** all factors above, held-out seeds, uncertainty and
-  failure analysis; no claims based only on a favorable scenario.
-- **G4 — External validity:** replay on realistic de-identified traces or a
-  prospective evaluation with governance and appropriate permissions.
-- **G5 — Publication package:** methods, theoretical limits, reproducible results,
-  ablations, negative results, artifacts, and calibrated claims.
-
-Current code is a partial G2 harness with a narrow G3 scenario subset. It has not
-passed these gates, and its outputs are exploratory only.
+No gate should be marked passed based on the current generic monitor simulator.

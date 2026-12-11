@@ -1,8 +1,8 @@
 import numpy as np
 
-from reference_integrity.baselines import static_baseline, workload_conditioned
-from reference_integrity.evaluation import binary_metrics
-from reference_integrity.experiment import simulate_scenario
+from krisps.baselines import static_baseline, workload_conditioned
+from krisps.evaluation import binary_metrics
+from krisps.experiment import simulate_scenario
 
 
 def test_monitors_receive_no_ground_truth_labels():

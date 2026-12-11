@@ -12,7 +12,7 @@ from .experiment import run_experiments
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="reference-integrity")
+    parser = argparse.ArgumentParser(prog="krisps-monitor")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="run paired synthetic experiments")
     run.add_argument("--config", type=Path, required=True)

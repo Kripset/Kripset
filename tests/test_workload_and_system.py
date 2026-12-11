@@ -1,9 +1,9 @@
 import numpy as np
 
-from reference_integrity.domain import Task
-from reference_integrity.interventions import SystemParameters, intervene
-from reference_integrity.system import process_task
-from reference_integrity.workload import generate_workload
+from krisps.domain import Task
+from krisps.interventions import SystemParameters, intervene
+from krisps.system import process_task
+from krisps.workload import generate_workload
 
 
 def test_workload_profiles_do_not_mutate_system_parameters():

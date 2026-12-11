@@ -6,3 +6,5 @@ build/
 dist/
 *.egg-info/
 results/
+!results/route2_pilot/
+!results/route2_pilot/**

@@ -1,4 +1,7 @@
-# Initial synthetic model and implementation boundary
+# Earlier generic monitor simulator (not the RSR model)
+
+> This is retained only as an exploratory baseline environment. The RSR
+> mathematical core is defined in [CANDIDATE_FORMALIZATION.md](CANDIDATE_FORMALIZATION.md).
 
 This note defines the first experimental data-generating process only. It is **not** a new formal RSR theory.
 

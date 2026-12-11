@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reference-integrity-lab"
+name = "krisps"
 version = "0.1.0"
-description = "Reproducible experiments for reference validity under system evolution"
+description = "Equation-driven Reference State Recovery experiments and software-system transfer studies"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "pandas>=2.1", "scikit-learn>=1.3", "PyYAML>=6.0", "matplotlib>=3.8"]
 
@@ -13,7 +13,8 @@ dependencies = ["numpy>=1.26", "pandas>=2.1", "scikit-learn>=1.3", "PyYAML>=6.0"
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-reference-integrity = "reference_integrity.cli:main"
+krisps-monitor = "krisps.cli:main"
+krisps-rsr-route2-benchmark = "krisps.rsr_benchmark:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,65 +1,77 @@
-# RSR Crisp — Reference Integrity Research Lab
+# Krisps — Reference State Recovery Research Lab
 
-Research software for studying **reference validity under continuous system evolution**. This repository is an experimental vehicle, not a monitoring product and not yet an implementation of the original RSR equations.
+An experimental platform for developing and validating **Reference State
+Recovery (RSR)**, a set-valued framework for estimating an unobserved
+counterfactual equilibrium under structural change. The original paper is
+clinical/simulation-focused; this project studies whether its mathematics can
+transfer to autonomous software systems. The transfer is an open hypothesis, not
+a result.
 
-## First falsifiable milestone
+## Source audit first
 
-> Do workload-conditioned references reduce false deterioration alarms without increasing missed detections of genuine capability loss?
+Start with [the source audit](docs/RSR_SOURCE_AUDIT.md). It explains the actual
+RSR equations, Routes 1–3, the preregistered protocol's negative primary
+comparisons, and the conditions a cloud/agent application would need to satisfy.
+Do not interpret the former workload-conditioned anomaly simulator as RSR.
+The original local project already contains Route-1/Route-3 demonstrations and
+a Lean formal core in [Reference-State-Recovery](../Reference-State-Recovery/);
+this lab is the separate transfer/benchmark workstream, not a replacement.
 
-The initial simulator separates task/workload generation from system capability and intervention truth. It compares a static baseline with a workload-conditioned baseline on identical synthetic runs. Workload, configuration, and capability changes are independently controllable, so results can be evaluated against hidden ground truth.
+## Equation-driven implementation
 
-## Research boundaries
+`src/krisps/rsr.py` implements the exact ellipsoid for the
+zero/known-forcing-offset norm-bounded class; Route-2 centered estimates and
+ellipsoids; and a bounded-forcing-offset membership set with a conservative
+outer-radius bound. It includes finite-sample calibration quantiles, membership
+checks, and projection onto a bounded ellipsoid. It also has known-basis Route-1
+extrapolation and partial Route-3 preserved-structure/level evidence channels.
+It does **not** yet estimate dynamics from telemetry, infer onset/drift bases,
+solve full constrained sets, or calibrate real-system evidence.
 
-- The synthetic model is deliberately explicit and simplified; it is not asserted to represent all autonomous agents.
-- Monitoring methods cannot access intervention labels or future observations.
-- A configuration change is not automatically degradation: it may improve or alter behaviour without reducing capability.
-- The first milestone is not causal discovery, operational safety assurance, or proof of RSR novelty.
-- RSR will not be coded until its original equations and assumptions have an implementation-readiness audit.
-
-## Project layout
-
-```text
-src/reference_integrity/
-  domain.py          Typed task, observation, intervention and run records
-  workload.py        Independent workload profiles and task generation
-  system.py          Explicit synthetic autonomous-service data-generating process
-  interventions.py   Reproducible structural/capability changes and event ledger
-  baselines.py       Static and workload-conditioned comparison methods
-  evaluation.py      Detection metrics and delay calculations
-  experiment.py      Paired, seeded scenario runner and CSV/JSON outputs
-  cli.py             Command-line entry point
-configs/             Initial experiment settings
-tests/               Unit and integration test scaffold
-docs/                Model notes and research decision log
-```
-
-## Setup
-
-Python 3.11 or later is required.
+Run the isolated synthetic Route-2 study:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -e '.[dev]'
-pytest
-reference-integrity run --config configs/initial.yaml --output results/initial
+krisps-rsr-route2-benchmark --config configs/rsr_route2.yaml --output results/route2
 ```
 
-The CLI writes raw observations and truth labels separately, replicate-level metrics, an aggregate CSV/JSON report, and trajectory/comparison plots. The monitor receives observed metrics and workload covariates only.
+The benchmark varies shared alteration and forcing-offset size, comparing
+zero-offset and offset-aware Route-2 with adapted state and cohort level
+comparators. It writes raw target-level data, replicate summaries, aggregate
+descriptive summaries, and a manifest. These are mechanism checks only; no
+confirmatory tests or cloud/agent validation are claimed yet.
 
-## Current status
+The included [small pilot report](results/route2_pilot/REPORT.md) records an
+18-replicate descriptive run. It demonstrates the offset failure mechanism but
+is far below the evidence needed for a claim.
 
-This is an early research scaffold, not a completed research package. It has a transparent synthetic system, workload scenarios, scheduled interventions, two baseline comparators, and a paired evaluation harness. It does not contain an RSR implementation or validate the candidate formalization. See [the synthetic model](docs/MODEL.md), [candidate formalization](docs/CANDIDATE_FORMALIZATION.md), [experimental plan](docs/EXPERIMENT_PLAN.md), and [research decisions](RESEARCH_DECISIONS.md).
+## Repository map
 
-## Explicitly incomplete
+```text
+src/krisps/rsr.py                           equation-driven RSR core, partial R1/R2/R3
+src/krisps/rsr_benchmark.py                 synthetic Route-2 benchmark
+src/krisps/{system,workload,...}.py
+                                            earlier generic monitoring sandbox;
+                                            not an RSR implementation
+docs/RSR_SOURCE_AUDIT.md                    source equations and transfer analysis
+docs/CANDIDATE_FORMALIZATION.md             implemented subset and cloud hypotheses
+docs/EXPERIMENT_PLAN.md                     validation protocol and completion gates
+docs/RESEARCH_MANUSCRIPT.md                 working manuscript and tiny pilot result
+docs/DELIVERABLE_GAP_REGISTER.md            five outputs and remaining gates
+```
 
-- The original protocol and equation document have not yet been audited against
-  the candidate definitions. No code here should be described as implementing RSR.
-- The current comparators are intentionally basic; there is no calibrated online
-  change detector, support/abstention implementation, attribution model, or
-  operational trace replay.
-- The expanded workload, recovery, gradual-loss, and compound-change scenarios
-  are generator coverage only; they have not been run or evaluated in this environment.
-- There is no identifiability analysis, formal proof, reproducible paper package,
-  or external validity evidence. The candidate formalization makes assumptions
-  visible; it does not establish novelty or theoretical guarantees.
+## Limits and research integrity
+
+- The original source benchmark found that RSR dynamics routes did not beat a
+  healthy-population average in its tested nonlinear glucose-insulin settings.
+  The new work must preserve this negative evidence and test stronger comparators.
+- The current set implementations assume linear stable equilibria. The
+  zero-offset special case is incomplete when `b != 0`; the offset-aware
+  extension requires a cohort-calibrated forcing-spread bound.
+- There is no evidence yet that cloud or AI-agent systems have a suitable
+  equilibrium state, identifiable local dynamics, bounded alterations, or
+  exchangeable cohorts.
+- Synthetic outputs are not production evidence. A trace replay or controlled
+  rollout with an identifiable no-change counterfactual is a later requirement.
+- The generic monitoring scaffold remains only for exploratory comparators and
+  should not be cited as the RSR algorithm.

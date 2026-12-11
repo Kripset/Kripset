@@ -1,135 +1,154 @@
-# Candidate formalization: reference integrity under evolution
+# Implemented RSR core and cloud-transfer hypothesis
 
-**Status: research proposal, not the audited RSR model.** This document turns the
-research question into a testable mathematical object without claiming that the
-notation below reproduces the original RSR equations. The source protocol and
-native-equation document must be mapped symbol-by-symbol before this proposal is
-called RSR or used to implement RSR-specific rules.
+This specification follows the original RSR equations. It implements the
+**linear norm-bounded set** for zero/known forcing offset, the Route-2
+cohort-centred ellipsoid and bounded-forcing set, a known-basis Route-1
+extrapolation, and a partial Route-3 evidence-channel intersection. Nonlinear
+dynamics, unknown onset/basis estimation, full evidence-channel calibration, and
+all Cloud/agent validity claims are not implemented here. See [the source
+audit](RSR_SOURCE_AUDIT.md).
 
-## 1. Problem and estimand
+## 1. State-space model
 
-At decision time `t`, a system receives task context `X_t` (workload and environment),
-has latent structural state `Z_t` (model, tools, configuration, memory and runtime),
-and produces outcome vector `Y_t`. A historical reference is useful only for the
-contexts and structural regime to which it applies. The objective is not simply to
-flag `Y_t != Y_reference`; it is to decide whether the reference supports a
-meaningful comparison, and, if so, whether validated capability has changed.
-
-Let `Q(Y)` be a predeclared task-level utility (higher is better), and let
-`q_z(x) = E[Q(Y_t) | X_t=x, Z_t=z]`. A capability estimand over a target context
-distribution `P*` is
+For a state vector `m` near a stable equilibrium, the pre-intervention model is
 
 ```text
-C(z; P*) = E_{X~P*}[ q_z(X) ].
+dm/dt = A m + g,              m0 = -A^{-1} g.
 ```
 
-For a reference regime `r` and current regime `t`, the estimand is
-`Delta_C = C(t; P*) - C(r; P*)`. Fixing `P*` is essential: otherwise a workload
-mix shift changes the estimand itself. The target distribution must be declared
-(e.g., the pre-change mix, a fixed benchmark suite, or an explicitly weighted
-operational mix); it cannot be selected after looking at outcomes.
+After an intervention,
 
-## 2. Observable and latent variables
+```text
+dm/dt = A' m + g',            ma = -A'^{-1} g'
+A' = A + Delta,               g' = g + b.
+```
 
-| Symbol | Meaning | Status |
+`m0` is the counterfactual equilibrium under the unaltered system; `ma` is the
+adapted equilibrium. The forcing offset `b` is allowed by the general identity
+and must not be silently set to zero. `norm_bounded_reference_set` supports only
+`b=0` or an externally known offset removed from `g'`. The offset-aware Route-2
+set supports a calibrated bound on residual forcing after cohort-centering.
+
+## 2. Exact identity and set rule
+
+Let `r(m)=A'm+g'` (after any known offset correction). Since `A'=A+Delta` and
+`Am0+g=0`, the true reference satisfies
+
+```text
+r(m0) = Delta m0.
+```
+
+If `||Delta||₂ <= rho`, then `||A'm0+g'||₂ <= rho ||m0||₂`. Every candidate
+compatible with the unstructured alteration class lies in
+
+```text
+S(rho) = {m != 0 : ||A'm + g'||₂ <= rho ||m||₂}.
+```
+
+Set `H = A'ᵀA' - rho² I`. If `rho < sigma_min(A')`, then `H` is positive
+definite and the set has ellipsoid form
+
+```text
+c = -H^{-1} A'ᵀ g'
+R² = cᵀ H c - g'ᵀ g'
+S(rho) = {m : (m-c)ᵀ H (m-c) <= R²}.
+```
+
+If `R² < 0`, the assumed alteration bound is inconsistent with the observed
+system. If `rho >= sigma_min(A')`, boundedness is not guaranteed. Hurwitz
+stability of the observed and reconstructed dynamics is an additional physical
+premise, not implied merely by invertibility.
+
+## 3. Route-2 centered estimator and set
+
+For a qualifying cohort observed on both sides, let `Dbar` estimate its typical
+alteration and let `epsilon` be a held-out upper quantile of
+`||Delta_i-Dbar||₂`. Define
+
+```text
+A_center = A' - Dbar
+m_hat_R2 = -A_center^{-1} g'
+S_R2 = {m : ||A_center m + g'||₂ <= epsilon ||m||₂}.
+```
+
+The same ellipsoid construction applies with `(A_center, epsilon)`. The spread
+bound needs calibration and cohort-to-target exchangeability. The exact point
+error identity for the zero-offset case is
+
+```text
+m0 - m_hat_R2 = A^{-1}(Delta - Dbar) m_hat_R2.
+```
+
+It exposes why cohort-centering helps only when the cohort's typical alteration
+is informative and its residual spread is sufficiently small. It is not a
+universal guarantee that Route 2 beats a population mean or adapted state.
+
+When the forcing also varies, estimate its cohort mean `bbar` and calibrate a
+held-out bound `epsilon_g` on `||b_i-bbar||`. To guarantee joint miscoverage at
+most `alpha` by a union bound, calibrate each of the two bounds at `alpha/2`.
+Then the compatible set is
+
+```text
+S = {m : ||(A' - Dbar)m + (g' - bbar)|| <= epsilon_D ||m|| + epsilon_g}.
+```
+
+This is generally not an ellipsoid. If `epsilon_D < sigma_min(A'-Dbar)`, it has
+the conservative outer-radius bound
+`||m|| <= (||g'-bbar|| + epsilon_g)/(sigma_min(A'-Dbar)-epsilon_D)`. The code
+reports membership and this outer bound; it does not compute the exact diameter
+or project onto the offset-aware set.
+
+## 4. Executable algorithm currently in `rsr.py`
+
+1. Validate square dimensions, finite inputs and nonnegative bound.
+2. Check `rho < sigma_min(A')` before claiming a finite ellipsoid.
+3. Construct `H`, `c`, and `R²`; reject an empty or inconsistent set.
+4. Query candidate membership and project a point estimate onto the ellipsoid
+   using a scalar KKT root solved by bisection.
+5. **Route 1 special case:** fit visitwise `A'(s)` and `g'(s)` against a supplied
+   known drift-basis design with an onset intercept, check design rank/condition,
+   and recover `m0=-A0^{-1}g0`. Unknown onset and basis discovery are not included.
+6. **Route 3 special case:** represent a preserved-left-subspace condition or a
+   coordinate-level record as an evidence slab, then intersect it by membership
+   filtering with an RSR set. A union bound reports summed declared channel
+   miss probabilities. The code does not solve the full constrained set or
+   calibrate a channel's premise/tolerance.
+7. For Route 2, estimate `Dbar` and `bbar` from an estimation cohort, calibrate
+   `epsilon_D` and `epsilon_g` on disjoint calibration alterations/offsets using
+   finite-sample upper order statistics (split alpha across channels for joint
+   coverage), and form centered point/sets.
+
+The calibration quantile is finite-sample valid only under exchangeability and
+prespecified split/calibration rules. The software does not currently estimate
+`A'`, `g'`, or the cohort alterations from raw telemetry.
+
+## 5. Cloud/agent translation to test
+
+**Proposed target (not yet validated):** a fixed, versioned service/agent under a
+fixed task and environment distribution, represented by a stable local dynamical
+state `m` (candidate dimensions might include quality, latency, cost, queue depth,
+or tool success). `m0` would denote the equilibrium under a specified no-change
+counterfactual, and `ma` the equilibrium after a defined deployment or policy
+intervention.
+
+Before transfer, a real domain model must explain (a) what the state variables
+mean and their scales, (b) what time derivative/transition the matrix `A` governs,
+(c) how controlled probes identify `A'` and `g'`, (d) how workload/environment is
+held fixed or represented in the state, (e) how both structural change `Delta`
+and forcing offset `b` are bounded, and (f) why a stable equilibrium is relevant
+to the decision. Raw service-level time series and task-level model scores do
+not automatically satisfy these requirements.
+
+Candidate evidence sources map to the original routes as follows:
+
+| Route | Cloud/agent experiment analogue | Key falsifier |
 |---|---|---|
-| `X_t` | Task/workload/environment covariates | Observed, potentially incomplete |
-| `Y_t` | Outcomes: success, quality, latency, cost, safety constraints | Observed with noise |
-| `Z_t` | Structural regime / system version | Partly observed via change records |
-| `R_t` | Reference model and its calibration data | Maintained state |
-| `V_t` | Reference-validity state | Inferred, not ground truth |
-| `C_t` | Latent capability under a fixed task distribution | Estimand, not directly observed |
-| `U_t` | Uncertainty / evidence sufficiency | Inferred from data and assumptions |
+| R1 | staged rollout or model/tool versions, with controlled probes at each stage | fitted dynamics do not follow the stated low-rank drift/onset law |
+| R2 | services/agents observed before and after a common change, plus held-out cohort | coverage/calibration fails across workload or service-family shifts |
+| R3 | rollback artifact, canary replay, immutable trace, validated invariant, or known unchanged component | evidence constraint misses held-out no-change reference too often |
 
-Any empirical claim is conditional on outcome measurement validity, adequate
-covariate logging, and a declared target population. Hidden workload dimensions,
-selection into observed tasks, or changing outcome rubrics can make capability
-unidentifiable from telemetry alone.
-
-## 3. Reference and comparability conditions
-
-A reference model `m_r(x)` estimates `E[Y|X=x,Z=r]`; `s_r(x)` estimates its
-predictive scale. Define a support score `S_r(x)` (for example, a calibrated
-distance or density score against reference covariates) and a residual
-`e_t = Y_t - m_r(X_t)`. For outcomes with different units, standardize using
-predeclared scales and orient metrics so positive means better.
-
-The reference is *eligible for comparison* only when all declared conditions hold:
-
-1. **Support:** the evaluated contexts have sufficient overlap with the reference
-   (or a separately validated transport model exists).
-2. **Measurement:** outcome definitions and collection mechanisms are comparable.
-3. **Structural scope:** the reference's intended system regime and any allowed
-   changes are explicit; version change alone neither proves nor disproves validity.
-4. **Precision:** effective sample size and uncertainty meet a predeclared minimum.
-5. **Calibration:** predictive error is acceptable on held-out reference-period data.
-
-Let `I_t` be the indicator that all conditions pass at time `t`. `I_t=0` means
-**not comparable / insufficient evidence**, not degraded. Thresholds are design
-choices to be calibrated and stress-tested, not universal constants.
-
-## 4. Candidate decision rule
-
-For an evaluation window `W_t`, estimate standardized capability change on the
-fixed target distribution `P*`:
-
-```text
-Delta_hat_t = average over x in P* of [ q_hat_t(x) - q_hat_r(x) ]
-CI_t        = uncertainty interval for Delta_hat_t
-```
-
-The initial tri-state rule is deliberately conservative:
-
-```text
-if reference eligibility I_t = 0:     NOT_COMPARABLE
-else if CI_t is wholly below -delta:  DEGRADATION_EVIDENCE
-else if CI_t is wholly above +delta:  IMPROVEMENT_EVIDENCE
-else if CI_t lies within [-delta,+delta]: NO_MATERIAL_CHANGE_EVIDENCE
-else:                                  INCONCLUSIVE
-```
-
-`delta >= 0` is a predeclared practically meaningful effect size. This rule does
-not infer cause. A separate attribution layer may report associations with
-workload, structure, or environment changes, but causal attribution requires
-identification assumptions or randomized/replay interventions. The system must
-not silently relabel `NOT_COMPARABLE` or `INCONCLUSIVE` as healthy.
-
-## 5. Candidate reference lifecycle
-
-References are immutable, versioned objects containing: training window, target
-population, outcome definitions, model/version metadata, calibration diagnostics,
-support limits, uncertainty method, and approval provenance. Candidate references
-are evaluated in shadow mode against a locked benchmark and a holdout period.
-Promotion requires passing predeclared calibration, robustness, and non-inferiority
-criteria; rollback preserves the prior reference. Online adaptation must not absorb
-unreviewed degradation into the reference. This lifecycle is a proposed governance
-mechanism, not a theorem.
-
-## 6. Testable claims and non-claims
-
-**Hypothesis H1:** under covariate/workload shift with unchanged conditional outcome
-function, a method that conditions on `X` and abstains outside validated support
-has a lower false-degradation rate than a static unconditional reference, at a
-matched degradation-detection rate on supported contexts.
-
-**Hypothesis H2:** under genuine conditional capability loss with adequate support,
-the candidate rule detects a predeclared minimum effect within a target delay while
-maintaining calibrated uncertainty.
-
-Neither hypothesis follows from the equations. They require paired seeded
-experiments, threshold calibration separated from evaluation, confidence intervals
-across independent runs, sensitivity analysis, and eventually trace replay or
-prospective operational data. A support detector can itself fail under high
-dimension; a model can extrapolate confidently; and unmeasured confounding can
-make causes observationally indistinguishable.
-
-## 7. Required audit before calling this RSR
-
-For each original equation and rule, record: exact symbol, units/domain, time index,
-observable/latent status, assumptions, boundary cases, parameter provenance,
-uncertainty treatment, and a corresponding unit/property test. Resolve conflicting
-definitions before implementation. Then determine whether the candidate estimand
-and decision rule above are already implied, are compatible extensions, or are
-unrelated. Until that mapping is complete, product names, papers and experiment
-outputs must call this a *candidate reference-integrity framework*, not validated
-RSR.
+The primary scientific question is not “does RSR detect degradation?” It is:
+**under what identifiable intervention/cohort conditions does the set contain the
+counterfactual and narrow it usefully, compared with adapted state, version replay,
+matched/cohort controls, and workload-conditioned alternatives?** The RSR source
+benchmark's negative comparisons make this an empirical question.
