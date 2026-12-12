@@ -181,7 +181,9 @@ item flips look like a capability change at all. It anchors the upgrade against 
 labs' models (Rasch item difficulties b_i estimated from models outside the pair), so a scoring-pipeline
 artefact — an answer-parsing break, a template swap — leaves a directional signature in *which* items
 flip that a real capability change does not. When it fires, the output for that capability is
-**"pipeline-suspect"** instead of a verdict.
+**"pipeline-suspect"** instead of a verdict. Krisps' core claim remains the family-wise verdict on
+the capability itself; CAFT-2 is an orthogonal guard that handles pipeline noise, not a qualifier
+on Krisps' own capability-change claims.
 
 **Run and result [Krisps evidence].** Fresh HELM MMLU data, 52 subjects never used in development,
 60 calibration units and 48 held-out test units drawn from 12 real upgrade pairs (Research, Google,
