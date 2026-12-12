@@ -32,6 +32,7 @@
 | Document | Contents |
 |---|---|
 | [Hypotheses](studies/HYPOTHESES.md) | Study hypotheses in one place |
+| [Evidence map](studies/EVIDENCE_MAP.md) | Sources, code, result files, run status, and known output gaps |
 | [Levels study](studies/RESULTS_LEVELS.md) | False-alarm and decision-rate levels |
 | Studies 4–12 | See the pre-registration and result files with matching names in [studies](studies/) |
 | [Static Route 2 spec](studies/SPEC_STATIC_ROUTE2.md) | Study 1 protocol |

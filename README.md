@@ -96,6 +96,7 @@ src/krisps/                           Library code: RSR, monitoring, and verdict
 experiments/                          Study scripts, configs, and small result files
 docs/INDEX.md                         Map of the theory, studies, and internal notes
 docs/studies/                         Pre-registrations and results for real-data studies
+docs/studies/EVIDENCE_MAP.md          Model families, sources, code, results, and output gaps
 docs/NEW_MATHS.md                     Verdict-layer maths and proofs
 docs/NEW_DETECTOR.md                  CAFT detector maths and limits
 results/                              The committed Route-2 pilot
