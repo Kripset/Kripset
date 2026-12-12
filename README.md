@@ -26,8 +26,6 @@ The original local project contains Route-1 and Route-3 demonstrations and a Lea
 
 It does **not** yet estimate dynamics from telemetry, infer onset or drift bases, solve full constrained sets, or calibrate real-system evidence.
 
-The provisional **RSR-grounded monitoring layer** (`src/krisps/monitoring.py`) adds reference-set compatibility, a lifetime-budgeted update ledger, and linear capability-gap intervals. It is not an anomaly detector and does not claim that nominal RSR set coverage alone calibrates arbitrary reference-verdict error. See the [monitoring specification](docs/RSR_GROUNDED_MONITORING.md) and its explicit assumptions and evidence boundary.
-
 ### Running the benchmark
 
 ```bash
@@ -38,30 +36,6 @@ krisps-rsr-route2-benchmark --config configs/rsr_route2.yaml --output results/ro
 The benchmark varies shared alteration and forcing-offset size, comparing zero-offset and offset-aware Route-2 with adapted state and cohort level comparators. It writes raw target-level data, replicate summaries, aggregate descriptive summaries, and a manifest. These are mechanism checks only; no confirmatory tests or cloud/agent validation are claimed.
 
 The included [small pilot report](results/route2_pilot/REPORT.md) records an 18-replicate descriptive run. It demonstrates the offset failure mechanism but is far below the evidence needed for a claim.
-
-## New results built on RSR (tagged NEW)
-
-These extend the RSR verdict layer (Definition B, Props. 6(b), 8(b), 8(c)); they are not RSR results. Maths in [docs/NEW_MATHS.md](docs/NEW_MATHS.md), pre-registration in [docs/PREREG_NEWMATHS.md](docs/PREREG_NEWMATHS.md), results in [docs/RESULTS_NEWMATHS.md](docs/RESULTS_NEWMATHS.md), code in `src/krisps/verdict.py`.
-
-- **Clear-then-share (default).** A step-down procedure that keeps the strict family-wise promise and decided 3.9 points more LLMDrift checks than Bonferroni. Its guarantee is proven under the stated assumptions; the proof is self-reviewed, not externally reviewed.
-- **Why observed error sits far below the limit.** The worst-case family error is reached only when every true gap sits on ±τ; the observed error is predicted from the gaps (0.54% predicted, 0.43% observed).
-- **A ceiling on "can't tell".** No valid method decides more than about 86% of the LLMDrift checks; most remaining undecided cases need more items, not better statistics.
-- **Unseen reference.** Verdicts against an old score that is never re-run keep the error guarantee, but decide about half as often.
-- Plain Holm is *not* valid for three-way verdicts.
-- **CAFT-2 artefact guard (NEW).** Tests whether an upgrade's item flips look like a capability change, using item difficulty measured on other labs' models. On fresh HELM MMLU data it caught 27% and 91% of injected scoring breaks that hit 5% and 10% of items, with 0 of 48 false alarms on real upgrades. Accuracy-change and change-point tests caught 0%. Maths in [docs/NEW_DETECTOR.md](docs/NEW_DETECTOR.md), pre-registration in [docs/PREREG_DETECTOR_v2.md](docs/PREREG_DETECTOR_v2.md), results in [docs/RESULTS_DETECTOR.md](docs/RESULTS_DETECTOR.md), code in `experiments/new_detector/`.
-
-### Capabilities tested on real data
-
-Each one was pre-registered before it was run. "Package" means it is in `src/krisps/`; "study script" means it is in [experiments/real_data/](experiments/real_data/) and not yet in the package.
-
-| Capability | What it does | Evidence | Where |
-|---|---|---|---|
-| **Pipeline-sensitive flag** | Tells a real capability change from a change in how answers are scored | Scoring effects were significant in 4 of 8 checks and changed 2 of 8 verdicts. GPT-4's HotpotQA jump from 0.012 to 0.378 was a format effect ([study 5](docs/studies/RESULTS_STUDY5.md)) | Study script |
-| **Test-budget rule** | Says how to split test items between the old and new version before the evaluation runs | Decided 40.0% of checks, against 33.4% for a 25:75 split and 36.3% for an even split, all within the error limit ([study 7](docs/studies/RESULTS_STUDY7.md)) | Study script |
-| **Never-worse wrapper** | Corrects any outside forecast with the Krisps set. When the set covers the truth, the corrected forecast is never worse | 0 violations in 11,000 test units per forecaster; typical error fell 0.5% to 1.3% ([study 6](docs/studies/RESULTS_STUDY6.md)) | Package (`Ellipsoid.project`) and study script |
-| **Benchmark-order rule** | Picks which benchmark to run first | The first benchmark gave a verdict for 67.9% of 131 release pairs, against 41.6% for random order, 29.0% for most popular first and 67.2% for smallest error bar first ([study 10](docs/studies/RESULTS_STUDY10.md)) | Study script |
-| **Anchored recovery** | Estimates a retired version's missing scores from the few that survive | Typical error 8.2 points, against 14.5 for the population average and 7.6 for ridge regression. Verdicts stayed within the error limit and decided 1.2% of checks ([study 11](docs/studies/RESULTS_STUDY11.md)) | Study script |
-| **Preserved-structure map** | Finds the capability directions that fine-tuning barely moves, the basis for a future novelty detector | 23 of 37 directions were strongly but not exactly preserved, and the pattern carried over between model families ([study 8](docs/studies/RESULTS_STUDY8.md)) | Study script |
 
 ## Repository map
 
