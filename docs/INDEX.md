@@ -4,6 +4,7 @@
 
 | Document | What it covers |
 |---|---|
+| [Why Krisps](WHY_KRISPS.md) | The certified "no change" claim, the three detectors, and tested-vs-targeted model coverage for closed and open-weight models |
 | [Source audit](RSR_SOURCE_AUDIT.md) | The RSR equations, Routes 1–3, negative source results, and transfer assumptions |
 | [Implemented subset](CANDIDATE_FORMALIZATION.md) | Which equations are in `src/krisps/rsr.py` and what is missing |
 | [Experiment plan](EXPERIMENT_PLAN.md) | The validation protocol and gates for any future claim |

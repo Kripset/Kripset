@@ -8,11 +8,13 @@ Krisps estimates a **reference state**, a set-valued range for where each capabi
 
 To guard against scoring-pipeline artefacts (such as answer-parsing breaks hidden inside model updates), Krisps pairs with **CAFT-2**, a cohort-anchored test. On fresh HELM MMLU data, CAFT-2 caught 27% of hidden 5% scoring breaks and 91% of 10% breaks with 0 of 48 false alarms, where standard change tests caught none. This does not change Krisps' primary per-capability verdicts; it acts as an orthogonal pipeline guard.
 
+**Krisps works on both closed and open-weight models.** The core verdicts and the CAFT-2 guard need only paired item-level right/wrong answers on the same questions before and after an update; they never need model weights, so they apply unchanged to API-only models such as GPT, Gemini, and Assistant and to open-weight models such as DeepSeek, Qwen, Llama, and Mistral. The two regimes differ only in ground truth. For closed models, a retired or rerouted snapshot cannot be re-run, so Krisps verdicts compare the new model against the archived item record captured before the change. For open-weight models, the old weights can be downloaded and re-run at any time (for example on Ollama or vLLM) as a true, re-runnable reference — which is how the archived-record method was validated, and which can also test harness, template, and quantisation variants locally at zero API cost. Tested closed-model evidence includes the LLMDrift GPT-4/GPT-3.5 pairs below and the Research, Google, and OpenAI pairs in the HELM CAFT-2 study; tested open-weight evidence includes the 299-model Hugging Face lineage study and the Meta, Mistral, Qwen, AI21, and DeepSeek pairs in the same study. The 2026 flagships named as targets in [docs/WHY_KRISPS.md](docs/WHY_KRISPS.md) have not yet been run.
+
 RSR started in clinical simulations. Krisps asks whether the same mathematics can describe model updates and other autonomous-system changes. That transfer is still a hypothesis, not a result.
 
 ## What models were tested
 
-This repository reports real-data studies on two **independent** model families:
+This repository reports real-data studies on closed API models and open-weight models (**independent** families and sources):
 
 ### 1. LLMDrift (OpenAI GPT series)
 - **Models:** GPT-4 (0314 → 0613), GPT-3.5 Turbo (0301 → 0613)
@@ -106,6 +108,7 @@ The document index separates current work from review notes and superseded mater
 
 ## Limits and research integrity
 
+- **Closed vs open weights.** Krisps needs paired item-level right/wrong answers, not weights, so it works on closed API models and open-weight models alike. The limit is ground truth, not access to weights: once a closed snapshot is retired or rerouted it cannot be re-run, so verdicts must rely on item records archived before the change; if nothing was archived, the old model is lost. For open-weight models the old weights can be re-run locally at any time, but the verdict then depends on the local serving stack (backend, chat template, quantisation), so a stack change can mimic a model change — that pipeline sensitivity is itself flagged by Study 5 and the CAFT-2 guard. The 2026 flagship models listed as targets have not been tested yet.
 - The current set implementations assume linear stable equilibria. The zero-offset special case is incomplete when `b != 0`; the offset-aware extension requires a cohort-calibrated forcing-spread bound.
 - There is no evidence yet that cloud or AI-agent systems have a suitable equilibrium state, identifiable local dynamics, bounded alterations, or exchangeable cohorts.
 - Synthetic outputs are not production evidence. A trace replay or controlled rollout with an identifiable no-change counterfactual is a later requirement.

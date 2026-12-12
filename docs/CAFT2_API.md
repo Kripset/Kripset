@@ -2,6 +2,8 @@
 
 The Cohort-Anchored Flip Test (CAFT-2) is an artefact guard that flags upgrades where the pattern of item flips looks like a scoring-pipeline break or leakage rather than a genuine capability change.
 
+It takes only paired item-level right/wrong answers (`yA`, `yB`) and cohort item difficulties (`b`), so it works for closed API models (GPT, Gemini, Assistant) and open-weight models (DeepSeek, Qwen, Llama, Mistral) alike — weights are never required. It was validated on HELM MMLU pairs spanning both (see `docs/RESULTS_DETECTOR.md`); it has not yet been tested on 2026 flagship models. When a harness/scorer change is unknown, the guard is the protection: the flip pattern itself raises the alarm and the capability verdict should be withheld as pipeline-suspect.
+
 ## Usage
 
 ```python
