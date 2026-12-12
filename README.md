@@ -91,6 +91,33 @@ The benchmark varies shared alteration and forcing-offset size, comparing zero-o
 
 The included [small pilot report](results/route2_pilot/REPORT.md) records an 18-replicate descriptive run. It demonstrates the offset failure mechanism but is far short of the evidence needed for a claim.
 
+### Use the CAFT-2 reusable API
+
+`krisps.CAFT2Guard` is the public artefact guard. It takes paired item-level right/wrong answers (`yA`, `yB`) and cohort item difficulties (`b`), so it works on closed API models and open-weight models alike — weights are never required. Full reference: [`docs/CAFT2_API.md`](docs/CAFT2_API.md).
+
+```python
+import numpy as np
+from krisps import CAFT2Guard, extract_features
+
+# yA, yB: 0/1 item responses for the old and new model on the same items
+# b: item difficulties fitted on an independent cohort (see rasch_jml)
+features = extract_features(yA, yB, b)
+
+# Calibrate on known-good upgrade pairs (list of {"s": feature_dict})
+guard = CAFT2Guard(alpha=0.05)
+guard.fit(calibration_units)
+
+# Guard a new upgrade before issuing a capability verdict
+decision = guard.decide(features)
+if decision["CAFT2"]:
+    print(f"Pipeline-suspect ({decision['attr']}): "
+          f"p_break={decision['p_break']:.4f}, p_leak={decision['p_leak']:.4f}")
+else:
+    print("No artefact signal — safe to issue the capability verdict")
+```
+
+For cohort difficulties from a models × items response matrix, use `krisps.caft2.rasch_jml(Y)` (NaN = missing). The guard is experimental and has not been tested on 2026 flagship models.
+
 ## Repository map
 
 ```text
