@@ -12,7 +12,7 @@ This is an experimental platform for developing and validating **Reference State
 
 Start with [the source audit](docs/RSR_SOURCE_AUDIT.md). It explains the RSR equations, Routes 1-3, the preregistered protocol's negative primary comparisons, and the conditions a cloud or agent application would need to satisfy. Do not interpret the former workload-conditioned anomaly simulator as RSR.
 
-The original local project contains Route-1 and Route-3 demonstrations and a Lean formal core in [Reference-State-Recovery](../Reference-State-Recovery/). This lab is the separate transfer and benchmark workstream, not a replacement.
+The original project contains Route-1 and Route-3 demonstrations and a Lean formal core in [Reference-State-Recovery](https://github.com/medtechNelson/reference-state-recovery). This lab is the separate transfer and benchmark workstream, not a replacement.
 
 ## Equation-driven implementation
 
