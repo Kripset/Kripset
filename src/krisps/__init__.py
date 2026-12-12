@@ -1,3 +1,3 @@
-"""Research tools for RSR equations and autonomous-software transfer experiments."""
+from krisps.caft2 import CAFT2Features, CAFT2Calibrator, CAFT2Guard
 
-__version__ = "0.1.0"
+__all__ = ["CAFT2Features", "CAFT2Calibrator", "CAFT2Guard"]
