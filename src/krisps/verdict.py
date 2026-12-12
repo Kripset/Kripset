@@ -17,8 +17,8 @@ Verdict codes: 0 = undecided (U), 1 = worse (D), 2 = better (I),
 3 = no change (C).
 """
 import numpy as np
-from scipy.stats import norm
 from scipy.optimize import brentq
+from scipy.stats import norm
 
 D, I, C, U = "D", "I", "C", "U"
 LAB = {0: U, 1: D, 2: I, 3: C}
@@ -34,7 +34,8 @@ def c_of(r, a):
     r = np.asarray(r, float)
     out = np.empty_like(r)
     for i, ri in np.ndenumerate(r):
-        out[i] = brentq(lambda t: A_fun(t, ri) - a, norm.isf(a) - 1e-9, norm.isf(a / 2) + 1e-9)
+        target = ri
+        out[i] = brentq(lambda t, ratio=target: A_fun(t, ratio) - a, norm.isf(a) - 1e-9, norm.isf(a / 2) + 1e-9)
     return out
 
 
