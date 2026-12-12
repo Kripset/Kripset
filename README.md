@@ -52,7 +52,6 @@ docs/DELIVERABLE_GAP_REGISTER.md      Five outputs and remaining gates
 
 ## Limits and research integrity
 
-- The original source benchmark found that RSR dynamics routes did not beat a healthy-population average in its tested nonlinear glucose-insulin settings. The new work must preserve this negative evidence and test stronger comparators.
 - The current set implementations assume linear stable equilibria. The zero-offset special case is incomplete when `b != 0`; the offset-aware extension requires a cohort-calibrated forcing-spread bound.
 - There is no evidence yet that cloud or AI-agent systems have a suitable equilibrium state, identifiable local dynamics, bounded alterations, or exchangeable cohorts.
 - Synthetic outputs are not production evidence. A trace replay or controlled rollout with an identifiable no-change counterfactual is a later requirement.
