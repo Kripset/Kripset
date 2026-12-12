@@ -10,6 +10,56 @@ To guard against scoring-pipeline artefacts (such as answer-parsing breaks hidde
 
 RSR started in clinical simulations. Krisps asks whether the same mathematics can describe model updates and other autonomous-system changes. That transfer is still a hypothesis, not a result.
 
+## What models were tested
+
+This repository reports real-data studies on two **independent** model families:
+
+### 1. LLMDrift (OpenAI GPT series)
+- **Models:** GPT-4 (0314 → 0613), GPT-3.5 Turbo (0301 → 0613)
+- **Source:** [Chen, Zaharia & Zou 2023](https://github.com/lchen001/LLMDrift) — Apache-2.0
+- **Studies:** 2 (verdicts), 3 (GPT-4o false alarms), 5 (harness offset), 7 (budget split), 9 (GPT-4o re-baseline), levels (1%/5%/10% error calibration)
+- **Benchmarks:** 8 task-level scorers on paired item data (PRIME, COUNTAHAPPYNUMBER, HOTPOTQA, USMLE, ARC, OPINIONQA, LEETCODE_EASY, SENSITIVEQ)
+- **Scope:** Two version pairs per family, 200 half-split replications, 2000 bootstrap replicates per task.
+
+### 2. Open LLM Leaderboard / Hugging Face lineage (Study 12 + Studies 1, 4, 6, 8, 11)
+- **Fresh models tested:** **299** new Hugging Face models
+- **Prior/base models:** **175** old models identified from Hub lineage tags and leaderboard labels
+- **Linked groups:** **121** calibration families
+- **Relation types:** 290 fine-tunes, 6 adapters, 2 quantizations, 1 leaderboard label
+- **Source:** Open LLM Leaderboard v2 (no licence stated) + Hugging Face Hub lineage — not redistributed; fetch scripts provided
+
+**Tested model families (Study 12 fresh pairs):**
+
+| Base family | Fresh pairs | Fresh models | Notes |
+|---|---|---|---|
+| **Llama** (meta-llama) | 119 | 119 | Llama-3.1-8B/70B, Llama-3.3-70B, Llama-3-Base, Llama-3.2, Tulu-3, etc. |
+| **Qwen** (Qwen) | 25 | 25 | Qwen2.5-Coder 7B/14B/32B, Qwen/Qwen2.5-*, etc. |
+| **Mistral / Nemo** (mistralai, nbeerbower) | 23 | 23 | Mistral-7B, Mistral-Nemo 12B, variants |
+| **Granite** (ibm-granite) | 11 | 11 | Granite-3.0/3.1 1B/2B/3B/8B base & instruct |
+| **Gemma** (google) | 7 | 7 | Gemma-1.1-2B, Gemma-2-9B variants |
+| **SmolLM** (HuggingFaceTB) | 6 | 6 | SmolLM2 360M/1.7B/360M-Instruct |
+| **Yi** (01-ai) | 5 | 5 | Yi-6B, Yi-1.5-34B, Yi-9B |
+| **Phi** (microsoft) | 2 | 2 | Phi-2, Phi-3-small |
+| **Falcon** (tiiuae) | 1 | 1 | Falcon3-Mamba-7B |
+| **Salamandra** (BSC-LT) | 1 | 1 | salamandra-7b |
+| **Hymba** (nvidia) | 1 | 1 | Hymba-1.5B-Base |
+| **GPT-Neo** (EleutherAI) | 1 | 1 | Kimargin/GPT-NEO-1.3B-wiki → EleutherAI/gpt-neo-1.3B (not OpenAI) |
+| **INTELLECT** (PrimeIntellect) | 1 | 1 | INTELLECT-1 |
+| **Other / unmatched** | 96 | 96 | 80+ additional fine-tune authors (prithivMLmods, nbeerbower, Sakalti, EpistemeAI, ValiantLabs, allenai, etc.) |
+
+**Key distinction:** Study 12 tested **no OpenAI GPT-4 or GPT-3.5 models**. The only “GPT” entry is a fine-tune of **EleutherAI/gpt-neo-1.3B** (an open-source GPT-Neo model), not an OpenAI model.
+
+### 3. CAFT detector (HELM MMLU)
+- **Calibration:** 15 training-lab pairs × 4 subject blocks = 60 units (OpenAI, Meta, Mistral, Writer, 01-ai, Microsoft)
+- **Test:** 12 held-out pairs × 4 blocks = 48 units (Research, Google, Qwen, Cohere, AI21, DeepSeek)
+- **Source:** HELM MMLU (crfm-helm-public/mmlu) — regenerable, not committed
+- **Models include:** GPT-4 family (0613, 1106-preview, turbo-2024-04-09, 4o-2024-05-13, 4o-2024-08-06, 4o-mini), GPT-3.5-turbo-0613, Llama-2/3/3.1 families, Mistral/Mixtral, Gemma, Command, Qwen, Yi, Phi-2, Jamba, DeepSeek, Assistant, Gemini
+
+### 4. Epoch Benchmarking Hub
+- **Pairs:** 131 consecutive releases from 13 organisations
+- **Source:** Epoch Benchmarking Hub — CC BY 4.0 (decided share only, no held-out truth)
+- **Studies:** Levels (decided share at 1%/5%/10%), Study 10 (benchmark ordering)
+
 ## Read this first
 
 Start with [the source audit](docs/RSR_SOURCE_AUDIT.md). It explains the RSR equations, Routes 1–3, the preregistered protocol's negative primary comparisons, and the conditions a cloud or agent application would need to satisfy. Do not interpret the earlier workload-conditioned simulator as RSR.
