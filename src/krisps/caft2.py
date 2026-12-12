@@ -2,6 +2,11 @@
 
 A reusable conformal guard that tests whether an upgrade's item flips look
 like a real capability change. Use it as a pre-verdict guard, not a verdict.
+Input is paired item-level right/wrong answers (yA, yB) plus cohort item
+difficulties (b), so it works for closed API models and open-weight models
+alike; weights are never required. If a harness/scorer change is unknown,
+the guard flags the upgrade as pipeline-suspect instead of letting a
+capability verdict be issued on artefactual flips.
 
 Example:
     from krisps.caft2 import CAFT2Guard, extract_features

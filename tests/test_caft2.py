@@ -17,6 +17,13 @@ def test_guard_requires_calibration_before_decision():
         guard.decide(_scores(0.0, 0.0))
 
 
+def test_guard_rejects_empty_calibration():
+    guard = CAFT2Guard()
+
+    with pytest.raises(ValueError, match="At least one calibration"):
+        guard.fit([])
+
+
 def test_guard_attributes_extreme_scores():
     calibration = [_scores(value, -value) for value in np.linspace(0.0, 1.0, 51)]
     calibration_units = [{"s": score} for score in calibration]
