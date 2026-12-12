@@ -6,6 +6,8 @@ Benchmark scores are noisy. A raw before-and-after comparison can make a stable 
 
 Krisps estimates a **reference state**, a set-valued range for where each capability should sit, rather than a single number. It compares new results to that range and returns one of four verdicts: **worse**, **better**, **no change**, or **undecidable**. It abstains when the evidence is too thin: it decided 58% of cases on that dataset. The per-capability error limit is declared in advance, not tuned after seeing the data.
 
+To guard against scoring-pipeline artefacts (such as answer-parsing breaks hidden inside model updates), Krisps pairs with **CAFT-2**, a cohort-anchored test. On fresh HELM MMLU data, CAFT-2 caught 27% of hidden 5% scoring breaks and 91% of 10% breaks with 0 of 48 false alarms, where standard change tests caught none. This does not change Krisps' primary per-capability verdicts; it acts as an orthogonal pipeline guard.
+
 RSR started in clinical simulations. Krisps asks whether the same mathematics can describe model updates and other autonomous-system changes. That transfer is still a hypothesis, not a result.
 
 ## Read this first
