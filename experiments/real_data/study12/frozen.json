@@ -1,0 +1,85 @@
+{
+ "candidate": [
+  "posterior",
+  {
+   "logit": false,
+   "shrink": 0.02,
+   "eps": 1e-06
+  }
+ ],
+ "tuned ridge": [
+  "ridge",
+  {
+   "logit": false,
+   "dP": true,
+   "alpha": [
+    50,
+    100,
+    70,
+    200,
+    30,
+    100,
+    150,
+    10,
+    3,
+    30,
+    100,
+    70,
+    3,
+    70,
+    30,
+    10,
+    100,
+    100,
+    150,
+    70,
+    200,
+    500,
+    150,
+    300,
+    30,
+    70,
+    200,
+    200,
+    150,
+    30,
+    300,
+    300,
+    300,
+    70,
+    100
+   ]
+  }
+ ],
+ "kernel ridge": [
+  "rbf",
+  {
+   "logit": false,
+   "dP": false,
+   "gamma": 0.03,
+   "alpha": 0.03
+  }
+ ],
+ "ridge (Study 11)": [
+  "ridge",
+  {
+   "alpha": 10.0
+  }
+ ],
+ "population": [
+  "population",
+  {}
+ ],
+ "unchanged": [
+  "unchanged",
+  {}
+ ],
+ "mean_shift": [
+  "mean_shift",
+  {}
+ ],
+ "anchored": [
+  "anchored",
+  {}
+ ]
+}

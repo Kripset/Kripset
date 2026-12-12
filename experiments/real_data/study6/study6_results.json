@@ -1,0 +1,26 @@
+{
+ "knn": {
+  "units": 11000,
+  "coverage": 0.8848181818181818,
+  "active_share": 0.06927272727272728,
+  "P61_violations": 0,
+  "rmse_raw": 25.4292421546722,
+  "rmse_proj": 25.09450967588294,
+  "P62_p": 5.621650068279952e-76,
+  "P62": true,
+  "max_increase_uncovered": 10.433559519730334,
+  "bound_ok": true
+ },
+ "ridge": {
+  "units": 11000,
+  "coverage": 0.8848181818181818,
+  "active_share": 0.04281818181818182,
+  "P61_violations": 0,
+  "rmse_raw": 25.484753375917094,
+  "rmse_proj": 25.35514089701465,
+  "P62_p": 8.18718724619205e-39,
+  "P62": true,
+  "max_increase_uncovered": 9.927528486572406,
+  "bound_ok": true
+ }
+}

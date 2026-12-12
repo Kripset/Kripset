@@ -7,7 +7,7 @@ name = "krisps"
 version = "0.1.0"
 description = "Equation-driven Reference State Recovery experiments and software-system transfer studies"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "pandas>=2.1", "scikit-learn>=1.3", "PyYAML>=6.0", "matplotlib>=3.8"]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.1", "scikit-learn>=1.3", "PyYAML>=6.0", "matplotlib>=3.8"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]

@@ -1,0 +1,63 @@
+{
+ "pairs": 131,
+ "orgs": 13,
+ "pair_means": {
+  "random_first": 0.4157397310069066,
+  "random_auc": 0.26487653840162023,
+  "value_first": 0.6793893129770993,
+  "value_auc": 0.31410404874417963,
+  "width_first": 0.6717557251908397,
+  "width_auc": 0.2916266379325267,
+  "popular_first": 0.2900763358778626,
+  "popular_auc": 0.23297164667393674
+ },
+ "org_means": {
+  "random_first": 0.3609785067873303,
+  "random_auc": 0.23242295069737295,
+  "value_first": 0.6501023486317604,
+  "value_auc": 0.28647961321280646,
+  "width_first": 0.6418444300797242,
+  "width_auc": 0.2652387839751285,
+  "popular_first": 0.22416505063563885,
+  "popular_auc": 0.19134060696928346
+ },
+ "p_first": {
+  "random": 0.000244140625,
+  "popular": 0.00048828125,
+  "width": 0.375
+ },
+ "p_auc": {
+  "random": 0.000244140625,
+  "popular": 0.000244140625,
+  "width": 0.013671875
+ },
+ "first_choice": {
+  "simpleqa_verified": 56,
+  "math_level_5": 49,
+  "mystery_game_puzzles": 17,
+  "frontiermath": 7,
+  "chess_puzzles": 1,
+  "swe_bench_verified": 1
+ },
+ "first_popular": {
+  "gpqa_diamond": 128,
+  "chess_puzzles": 2,
+  "otis_mock_aime_2024_2025": 1
+ },
+ "pairs_per_org": {
+  "OpenAI": 30,
+  "Research": 24,
+  "Google DeepMind": 17,
+  "Alibaba": 15,
+  "DeepSeek": 8,
+  "Meta AI": 8,
+  "xAI": 7,
+  "ByteDance": 6,
+  "Z.ai (Zhipu AI)": 5,
+  "Mistral AI": 4,
+  "Moonshot": 4,
+  "Thinking Machines": 2,
+  "Recursive": 1
+ },
+ "pass": true
+}

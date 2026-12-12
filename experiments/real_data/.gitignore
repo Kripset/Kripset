@@ -1,0 +1,3 @@
+# Raw downloads stay out of the repo: some sources state no licence.
+data/
+__pycache__/

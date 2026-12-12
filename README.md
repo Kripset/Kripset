@@ -42,12 +42,19 @@ The included [small pilot report](results/route2_pilot/REPORT.md) records an 18-
 ```
 src/krisps/rsr.py                     Equation-driven RSR core, partial R1/R2/R3
 src/krisps/rsr_benchmark.py           Synthetic Route-2 benchmark
+src/krisps/monitoring.py              Provisional RSR-grounded monitoring layer
+src/krisps/verdict.py                 Three-way verdicts + NEW multiplicity (CTS, FVR, ceiling)
+experiments/new_maths/                Pre-registered NEW-maths studies (simulation, LLMDrift)
+experiments/real_data/                Real-data study scripts and outputs, with the state of each
 src/krisps/{system,workload,...}.py    Earlier generic monitoring sandbox (not RSR)
 docs/RSR_SOURCE_AUDIT.md              Source equations and transfer analysis
 docs/CANDIDATE_FORMALIZATION.md       Implemented subset and cloud hypotheses
+docs/RSR_GROUNDED_MONITORING.md       Provisional Layer-2 decisions and limits
 docs/EXPERIMENT_PLAN.md               Validation protocol and completion gates
 docs/RESEARCH_MANUSCRIPT.md           Working manuscript and tiny pilot result
 docs/DELIVERABLE_GAP_REGISTER.md      Five outputs and remaining gates
+docs/NEW_MATHS.md                     NEW results on the verdict layer, with proofs
+docs/studies/                         Pre-registrations and results for the real-data studies
 ```
 
 ## Limits and research integrity
