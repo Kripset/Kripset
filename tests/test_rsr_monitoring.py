@@ -79,7 +79,7 @@ def test_evolution_ledger_accepts_set_compatible_update_within_lifetime_budgets(
     assert ledger.current_reference == pytest.approx(np.array([0.4]))
 
 
-def test_evolution_ledger_blocks_accumulated_small_updates():
+def test_movement_budget_is_checked_before_spending_miscoverage_budget():
     ledger = ReferenceEvolutionLedger.start(
         np.array([0.0]),
         ellipsoid(0.0),
@@ -100,6 +100,7 @@ def test_evolution_ledger_blocks_accumulated_small_updates():
     assert "cumulative movement budget" in second.reason
     assert ledger.current_reference == pytest.approx(np.array([0.4]))
     assert ledger.cumulative_movement == pytest.approx(0.4)
+    assert ledger.cumulative_miscoverage_spent == pytest.approx(0.1)
 
 
 def test_evolution_ledger_abstains_when_lifetime_alpha_budget_would_be_exceeded():
@@ -127,7 +128,7 @@ def test_evolution_ledger_charges_alpha_for_rejected_compatible_set_check():
         np.array([0.0]),
         ellipsoid(0.0),
         movement_scales=np.array([1.0]),
-        max_cumulative_movement=1.0,
+        max_cumulative_movement=10.0,
         lifetime_miscoverage_budget=0.2,
         initial_miscoverage_level=0.05,
     )

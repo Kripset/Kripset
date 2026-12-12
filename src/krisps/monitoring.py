@@ -234,6 +234,17 @@ class ReferenceEvolutionLedger:
                 None,
                 unavailable,
             )
+        step_movement = float(
+            np.linalg.norm((candidate - self._current_reference) / self._movement_scales)
+        )
+        proposed_total = movement_before + step_movement
+        if proposed_total > self._max_cumulative_movement + 1e-12:
+            return self._update_verdict(
+                ReferenceUpdateStatus.REJECTED,
+                alpha,
+                step_movement,
+                "candidate exceeds the lifetime cumulative movement budget",
+            )
         if alpha_before + alpha > self._lifetime_miscoverage_budget + 1e-12:
             return self._update_verdict(
                 ReferenceUpdateStatus.UNDETERMINED,
@@ -257,18 +268,6 @@ class ReferenceEvolutionLedger:
                 alpha,
                 None,
                 "candidate is outside the next RSR set",
-            )
-
-        step_movement = float(
-            np.linalg.norm((candidate - self._current_reference) / self._movement_scales)
-        )
-        proposed_total = movement_before + step_movement
-        if proposed_total > self._max_cumulative_movement + 1e-12:
-            return self._update_verdict(
-                ReferenceUpdateStatus.REJECTED,
-                alpha,
-                step_movement,
-                "candidate exceeds the lifetime cumulative movement budget",
             )
 
         self._current_reference = candidate.copy()

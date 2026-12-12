@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 def main() -> None:
+    """Run the configured paired synthetic experiments from the command line."""
     parser = argparse.ArgumentParser(prog="krisps-monitor")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="run paired synthetic experiments")

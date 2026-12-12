@@ -1,0 +1,38 @@
+{
+  "n_runs": 6930,
+  "n_timepoints": 693,
+  "n_days": 88,
+  "monitor_days": 74,
+  "reference_days": 14,
+  "alpha": 0.1,
+  "results": {
+    "krisps_validity_daily": {
+      "alarm_days": 1,
+      "alarm_rate_per_day": 0.013513513513513514
+    },
+    "shewhart_3sigma_daily_matched": {
+      "alarm_days": 0,
+      "alarm_rate_per_day": 0.0
+    },
+    "shewhart_3sigma_per_timepoint": {
+      "alarm_days": 6,
+      "alarm_rate_per_day": 0.08108108108108109
+    },
+    "cusum_k0.5_h5": {
+      "alarm_days": 5,
+      "alarm_rate_per_day": 0.06756756756756757
+    },
+    "page_hinkley_default": {
+      "alarm_days": 0,
+      "alarm_rate_per_day": 0.0
+    },
+    "adwin_default": {
+      "alarm_days": 0,
+      "alarm_rate_per_day": 0.0
+    },
+    "pelt_rbf_pen10_offline": {
+      "change_points": 0,
+      "first": "[]"
+    }
+  }
+}

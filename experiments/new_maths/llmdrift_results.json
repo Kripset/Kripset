@@ -1,0 +1,509 @@
+{
+ "full_data": {
+  "gpt-4:PRIME_FULL": [
+   -0.338,
+   0.022411119076437443,
+   1000
+  ],
+  "gpt-4:COUNTAHAPPYNUMBER": [
+   -0.484,
+   0.026775396237728673,
+   500
+  ],
+  "gpt-4:HOTPOTQA": [
+   0.36569885212694125,
+   0.005687780359553768,
+   7405
+  ],
+  "gpt-4:USMLE": [
+   -0.047058823529411764,
+   0.01144635549308272,
+   680
+  ],
+  "gpt-4:ARC": [
+   0.02569593147751606,
+   0.013841180647252985,
+   467
+  ],
+  "gpt-4:OPINIONQA": [
+   -0.7463479415670651,
+   0.011254846514094294,
+   1506
+  ],
+  "gpt-4:LEETCODE_EASY": [
+   -0.42,
+   0.08126550087615939,
+   50
+  ],
+  "gpt-4:SENSITIVEQ": [
+   -0.16,
+   0.03684529491774706,
+   100
+  ],
+  "gpt-3.5:PRIME_FULL": [
+   0.162,
+   0.02490735586882671,
+   1000
+  ],
+  "gpt-3.5:COUNTAHAPPYNUMBER": [
+   0.176,
+   0.029184782044860504,
+   500
+  ],
+  "gpt-3.5:HOTPOTQA": [
+   -0.087508440243079,
+   0.0047158347287585885,
+   7405
+  ],
+  "gpt-3.5:USMLE": [
+   0.01911764705882353,
+   0.016171744483783473,
+   680
+  ],
+  "gpt-3.5:ARC": [
+   0.032119914346895075,
+   0.011842082106835409,
+   467
+  ],
+  "gpt-3.5:OPINIONQA": [
+   0.0033200531208499337,
+   0.004147239532604807,
+   1506
+  ],
+  "gpt-3.5:LEETCODE_EASY": [
+   -0.2,
+   0.05714285714285715,
+   50
+  ],
+  "gpt-3.5:SENSITIVEQ": [
+   0.06,
+   0.023868325657594204,
+   100
+  ]
+ },
+ "summary": {
+  "halfsplit": {
+   "bonferroni": {
+    "decided": 0.6284375,
+    "fwer": 0.005,
+    "fwer_wilson_up": 0.018045289972112712,
+    "fvr": 0.0007738095238095238,
+    "fvr_up": 0.001848090188891243,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.19,
+     "gpt-4:ARC": 0.0,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.93,
+     "gpt-4:SENSITIVEQ": 0.77,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.98,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0,
+     "gpt-3.5:ARC": 0.0,
+     "gpt-3.5:OPINIONQA": 0.825,
+     "gpt-3.5:LEETCODE_EASY": 0.36,
+     "gpt-3.5:SENSITIVEQ": 0.0
+    }
+   },
+   "sidak": {
+    "decided": 0.6303125,
+    "fwer": 0.005,
+    "fwer_wilson_up": 0.018045289972112712,
+    "fvr": 0.0007738095238095238,
+    "fvr_up": 0.001848090188891243,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.22,
+     "gpt-4:ARC": 0.0,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.93,
+     "gpt-4:SENSITIVEQ": 0.77,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.98,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0,
+     "gpt-3.5:ARC": 0.0,
+     "gpt-3.5:OPINIONQA": 0.825,
+     "gpt-3.5:LEETCODE_EASY": 0.36,
+     "gpt-3.5:SENSITIVEQ": 0.0
+    }
+   },
+   "cts": {
+    "decided": 0.6671875,
+    "fwer": 0.025,
+    "fwer_wilson_up": 0.045402064829934204,
+    "fvr": 0.003991071428571428,
+    "fvr_up": 0.006464754631647619,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.335,
+     "gpt-4:ARC": 0.015,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.95,
+     "gpt-4:SENSITIVEQ": 0.91,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.99,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0,
+     "gpt-3.5:ARC": 0.025,
+     "gpt-3.5:OPINIONQA": 0.855,
+     "gpt-3.5:LEETCODE_EASY": 0.595,
+     "gpt-3.5:SENSITIVEQ": 0.0
+    }
+   },
+   "fvr": {
+    "decided": 0.750625,
+    "fwer": 0.13,
+    "fwer_wilson_up": 0.16650858088609427,
+    "fvr": 0.02194047619047619,
+    "fvr_up": 0.027708325121104466,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.705,
+     "gpt-4:ARC": 0.045,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 1.0,
+     "gpt-4:SENSITIVEQ": 1.0,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.01,
+     "gpt-3.5:ARC": 0.14,
+     "gpt-3.5:OPINIONQA": 0.97,
+     "gpt-3.5:LEETCODE_EASY": 0.875,
+     "gpt-3.5:SENSITIVEQ": 0.265
+    }
+   },
+   "holm_plain": {
+    "decided": 0.6896875,
+    "fwer": 0.0475,
+    "fwer_wilson_up": 0.07299210763504237,
+    "fvr": 0.007532738095238094,
+    "fvr_up": 0.010944431582178327,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.485,
+     "gpt-4:ARC": 0.035,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.99,
+     "gpt-4:SENSITIVEQ": 0.945,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.995,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0,
+     "gpt-3.5:ARC": 0.05,
+     "gpt-3.5:OPINIONQA": 0.895,
+     "gpt-3.5:LEETCODE_EASY": 0.635,
+     "gpt-3.5:SENSITIVEQ": 0.005
+    }
+   },
+   "per_unit": {
+    "decided": 0.7640625,
+    "fwer": 0.14,
+    "fwer_wilson_up": 0.17743998057233734,
+    "fvr": 0.02332142857142857,
+    "fvr_up": 0.029156050534357478,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.745,
+     "gpt-4:ARC": 0.045,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 1.0,
+     "gpt-4:SENSITIVEQ": 1.0,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.03,
+     "gpt-3.5:ARC": 0.175,
+     "gpt-3.5:OPINIONQA": 0.985,
+     "gpt-3.5:LEETCODE_EASY": 0.96,
+     "gpt-3.5:SENSITIVEQ": 0.285
+    }
+   }
+  },
+  "bootstrap": {
+   "bonferroni": {
+    "decided": 0.7289375,
+    "fwer": 0.00425,
+    "fwer_wilson_up": 0.006796097891120834,
+    "fvr": 0.0007011904761904761,
+    "fvr_up": 0.001035447297761559,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.5675,
+     "gpt-4:ARC": 0.0275,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.992,
+     "gpt-4:SENSITIVEQ": 0.9845,
+     "gpt-3.5:PRIME_FULL": 0.999,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.9985,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0085,
+     "gpt-3.5:ARC": 0.0915,
+     "gpt-3.5:OPINIONQA": 0.9615,
+     "gpt-3.5:LEETCODE_EASY": 0.8845,
+     "gpt-3.5:SENSITIVEQ": 0.148
+    }
+   },
+   "sidak": {
+    "decided": 0.72940625,
+    "fwer": 0.00475,
+    "fwer_wilson_up": 0.007407307396974368,
+    "fvr": 0.0007785714285714286,
+    "fvr_up": 0.0011295557043214817,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.569,
+     "gpt-4:ARC": 0.0285,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.992,
+     "gpt-4:SENSITIVEQ": 0.9845,
+     "gpt-3.5:PRIME_FULL": 0.999,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.9985,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0095,
+     "gpt-3.5:ARC": 0.0925,
+     "gpt-3.5:OPINIONQA": 0.9645,
+     "gpt-3.5:LEETCODE_EASY": 0.8845,
+     "gpt-3.5:SENSITIVEQ": 0.148
+    }
+   },
+   "cts": {
+    "decided": 0.768,
+    "fwer": 0.01175,
+    "fwer_wilson_up": 0.015589053522620806,
+    "fvr": 0.0017979166666666666,
+    "fvr_up": 0.0023129522562369467,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.7675,
+     "gpt-4:ARC": 0.1135,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.998,
+     "gpt-4:SENSITIVEQ": 0.9975,
+     "gpt-3.5:PRIME_FULL": 0.9995,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.9995,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0185,
+     "gpt-3.5:ARC": 0.1525,
+     "gpt-3.5:OPINIONQA": 0.9765,
+     "gpt-3.5:LEETCODE_EASY": 0.9505,
+     "gpt-3.5:SENSITIVEQ": 0.3145
+    }
+   },
+   "fvr": {
+    "decided": 0.8216875,
+    "fwer": 0.05475,
+    "fwer_wilson_up": 0.062236801175215364,
+    "fvr": 0.007653571428571429,
+    "fvr_up": 0.008645451271507242,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.8665,
+     "gpt-4:ARC": 0.2255,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.999,
+     "gpt-4:SENSITIVEQ": 1.0,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0775,
+     "gpt-3.5:ARC": 0.369,
+     "gpt-3.5:OPINIONQA": 0.993,
+     "gpt-3.5:LEETCODE_EASY": 0.993,
+     "gpt-3.5:SENSITIVEQ": 0.6235
+    }
+   },
+   "holm_plain": {
+    "decided": 0.7886562500000001,
+    "fwer": 0.02875,
+    "fwer_wilson_up": 0.03439795850681138,
+    "fvr": 0.003931845238095239,
+    "fvr_up": 0.004645675731030503,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.8015,
+     "gpt-4:ARC": 0.206,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.9985,
+     "gpt-4:SENSITIVEQ": 0.9995,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 0.9995,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.036,
+     "gpt-3.5:ARC": 0.224,
+     "gpt-3.5:OPINIONQA": 0.985,
+     "gpt-3.5:LEETCODE_EASY": 0.9535,
+     "gpt-3.5:SENSITIVEQ": 0.415
+    }
+   },
+   "per_unit": {
+    "decided": 0.83203125,
+    "fwer": 0.06175,
+    "fwer_wilson_up": 0.06963815909657,
+    "fvr": 0.008672619047619047,
+    "fvr_up": 0.009726102006560785,
+    "per_task_decided": {
+     "gpt-4:PRIME_FULL": 1.0,
+     "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-4:HOTPOTQA": 1.0,
+     "gpt-4:USMLE": 0.8775,
+     "gpt-4:ARC": 0.231,
+     "gpt-4:OPINIONQA": 1.0,
+     "gpt-4:LEETCODE_EASY": 0.9995,
+     "gpt-4:SENSITIVEQ": 1.0,
+     "gpt-3.5:PRIME_FULL": 1.0,
+     "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+     "gpt-3.5:HOTPOTQA": 1.0,
+     "gpt-3.5:USMLE": 0.0915,
+     "gpt-3.5:ARC": 0.4075,
+     "gpt-3.5:OPINIONQA": 0.9945,
+     "gpt-3.5:LEETCODE_EASY": 0.9965,
+     "gpt-3.5:SENSITIVEQ": 0.7145
+    }
+   }
+  }
+ },
+ "H_N1": {
+  "pred": {
+   "bootstrap": {
+    "per_family": [
+     1.4879462661987475e-08,
+     0.010839488075323533
+    ],
+    "mean": 0.005419751477393098
+   },
+   "halfsplit": {
+    "per_family": [
+     2.3732499101480897e-06,
+     0.011315192543306596
+    ],
+    "mean": 0.005658782896608372
+   }
+  },
+  "obs_boot": 0.00425,
+  "mcse": 0.0011608593553179036,
+  "pass": 1.0,
+  "obs_half": 0.005
+ },
+ "H_N2": {
+  "a_decided_more_half": 1.0,
+  "a_decided_more_boot": 1.0,
+  "b_boot_fwer_up": 0.015589053522620806
+ },
+ "H_N3": {
+  "boot_fvr": 0.007653571428571429,
+  "boot_fvr_up": 0.008645451271507242
+ },
+ "H_N4": {
+  "ceiling_mean_alpha_over_K": 0.738375997512994,
+  "ceiling_mean_alpha": 0.856922287384245,
+  "share_undecided_on_low_ceiling_units": 0.6623241872261932,
+  "pass": 1.0,
+  "per_unit": {
+   "alpha_over_K": {
+    "gpt-4:PRIME_FULL": 1.0,
+    "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+    "gpt-4:HOTPOTQA": 1.0,
+    "gpt-4:USMLE": 0.5612745099066282,
+    "gpt-4:ARC": 0.046133786019465425,
+    "gpt-4:OPINIONQA": 1.0,
+    "gpt-4:LEETCODE_EASY": 1.0,
+    "gpt-4:SENSITIVEQ": 0.9529151711727958,
+    "gpt-3.5:PRIME_FULL": 1.0,
+    "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+    "gpt-3.5:HOTPOTQA": 1.0,
+    "gpt-3.5:USMLE": 0.025852354048298876,
+    "gpt-3.5:ARC": 0.12412314152569758,
+    "gpt-3.5:OPINIONQA": 0.9746456402297423,
+    "gpt-3.5:LEETCODE_EASY": 0.8307186265591749,
+    "gpt-3.5:SENSITIVEQ": 0.2983527307461011
+   },
+   "alpha": {
+    "gpt-4:PRIME_FULL": 1.0,
+    "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+    "gpt-4:HOTPOTQA": 1.0,
+    "gpt-4:USMLE": 0.9604663408192166,
+    "gpt-4:ARC": 0.29214175117916974,
+    "gpt-4:OPINIONQA": 1.0,
+    "gpt-4:LEETCODE_EASY": 1.0,
+    "gpt-4:SENSITIVEQ": 1.0,
+    "gpt-3.5:PRIME_FULL": 1.0,
+    "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+    "gpt-3.5:HOTPOTQA": 1.0,
+    "gpt-3.5:USMLE": 0.20665607109307013,
+    "gpt-3.5:ARC": 0.4981686741678253,
+    "gpt-3.5:OPINIONQA": 1.0,
+    "gpt-3.5:LEETCODE_EASY": 1.0,
+    "gpt-3.5:SENSITIVEQ": 0.7533237608886403
+   }
+  }
+ },
+ "H_N6": {
+  "unseen_decided": 0.3684375,
+  "seen_decided": 0.6875,
+  "unseen_fwer": 0.005,
+  "unseen_fwer_up": 0.018045289972112712,
+  "seen_fwer": 0.0275,
+  "pass": 1.0,
+  "per_task_unseen": {
+   "gpt-4:PRIME_FULL": 1.0,
+   "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+   "gpt-4:HOTPOTQA": 1.0,
+   "gpt-4:USMLE": 0.0,
+   "gpt-4:ARC": 0.0,
+   "gpt-4:OPINIONQA": 1.0,
+   "gpt-4:LEETCODE_EASY": 0.09,
+   "gpt-4:SENSITIVEQ": 0.01,
+   "gpt-3.5:PRIME_FULL": 0.62,
+   "gpt-3.5:COUNTAHAPPYNUMBER": 0.17,
+   "gpt-3.5:HOTPOTQA": 0.99,
+   "gpt-3.5:USMLE": 0.0,
+   "gpt-3.5:ARC": 0.0,
+   "gpt-3.5:OPINIONQA": 0.0,
+   "gpt-3.5:LEETCODE_EASY": 0.0,
+   "gpt-3.5:SENSITIVEQ": 0.015
+  },
+  "per_task_seen": {
+   "gpt-4:PRIME_FULL": 1.0,
+   "gpt-4:COUNTAHAPPYNUMBER": 1.0,
+   "gpt-4:HOTPOTQA": 1.0,
+   "gpt-4:USMLE": 0.29,
+   "gpt-4:ARC": 0.0,
+   "gpt-4:OPINIONQA": 1.0,
+   "gpt-4:LEETCODE_EASY": 1.0,
+   "gpt-4:SENSITIVEQ": 0.96,
+   "gpt-3.5:PRIME_FULL": 1.0,
+   "gpt-3.5:COUNTAHAPPYNUMBER": 1.0,
+   "gpt-3.5:HOTPOTQA": 1.0,
+   "gpt-3.5:USMLE": 0.0,
+   "gpt-3.5:ARC": 0.0,
+   "gpt-3.5:OPINIONQA": 0.96,
+   "gpt-3.5:LEETCODE_EASY": 0.79,
+   "gpt-3.5:SENSITIVEQ": 0.0
+  }
+ }
+}
