@@ -185,3 +185,5 @@ results/
 !results/route2_pilot/**
 .codex/
 .agents/
+AGENTS.md
+CLAUDE.md
