@@ -103,6 +103,57 @@ def test_movement_budget_is_checked_before_spending_miscoverage_budget():
     assert ledger.cumulative_miscoverage_spent == pytest.approx(0.1)
 
 
+def test_movement_rejection_takes_precedence_when_both_budgets_are_exceeded():
+    ledger = ReferenceEvolutionLedger.start(
+        np.array([0.0]),
+        ellipsoid(0.0),
+        movement_scales=np.array([1.0]),
+        max_cumulative_movement=0.5,
+        lifetime_miscoverage_budget=0.1,
+        initial_miscoverage_level=0.05,
+    )
+
+    result = ledger.propose(
+        np.array([0.8]), ellipsoid(0.8), miscoverage_level=0.06
+    )
+
+    assert result.status is ReferenceUpdateStatus.REJECTED
+    assert "cumulative movement budget" in result.reason
+    assert result.step_movement == pytest.approx(0.8)
+    assert ledger.cumulative_miscoverage_spent == pytest.approx(0.05)
+
+
+@pytest.mark.parametrize(
+    ("next_set", "premises_satisfied"),
+    [
+        (ellipsoid(0.1), False),
+        (Ellipsoid(np.array([0.1]), np.array([[1.0]]), -1.0, 0.2, 1.0), True),
+    ],
+    ids=["premises-rejected", "set-unavailable"],
+)
+def test_unevaluated_update_spends_neither_budget(next_set, premises_satisfied):
+    ledger = ReferenceEvolutionLedger.start(
+        np.array([0.0]),
+        ellipsoid(0.0),
+        movement_scales=np.array([1.0]),
+        max_cumulative_movement=0.5,
+        lifetime_miscoverage_budget=0.2,
+        initial_miscoverage_level=0.05,
+    )
+
+    result = ledger.propose(
+        np.array([0.1]),
+        next_set,
+        miscoverage_level=0.05,
+        premises_satisfied=premises_satisfied,
+    )
+
+    assert result.status is ReferenceUpdateStatus.UNDETERMINED
+    assert ledger.current_reference == pytest.approx(np.array([0.0]))
+    assert ledger.cumulative_movement == 0.0
+    assert ledger.cumulative_miscoverage_spent == pytest.approx(0.05)
+
+
 def test_evolution_ledger_abstains_when_lifetime_alpha_budget_would_be_exceeded():
     ledger = ReferenceEvolutionLedger.start(
         np.array([0.0]),

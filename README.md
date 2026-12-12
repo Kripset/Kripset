@@ -48,6 +48,7 @@ These extend the RSR verdict layer (Definition B, Props. 6(b), 8(b), 8(c)); they
 - **A ceiling on "can't tell".** No valid method decides more than about 86% of the LLMDrift checks; most remaining undecided cases need more items, not better statistics.
 - **Unseen reference.** Verdicts against an old score that is never re-run keep the error guarantee, but decide about half as often.
 - Plain Holm is *not* valid for three-way verdicts.
+- **CAFT-2 artefact guard (NEW).** Tests whether an upgrade's item flips look like a capability change, using item difficulty measured on other labs' models. On fresh HELM MMLU data it caught 27% and 91% of injected scoring breaks that hit 5% and 10% of items, with 0 of 48 false alarms on real upgrades. Accuracy-change and change-point tests caught 0%. Maths in [docs/NEW_DETECTOR.md](docs/NEW_DETECTOR.md), pre-registration in [docs/PREREG_DETECTOR_v2.md](docs/PREREG_DETECTOR_v2.md), results in [docs/RESULTS_DETECTOR.md](docs/RESULTS_DETECTOR.md), code in `experiments/new_detector/`.
 
 ### Capabilities tested on real data
 

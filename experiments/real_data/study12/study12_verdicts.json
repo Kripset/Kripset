@@ -1,0 +1,272 @@
+{
+ "Krisps tau=0.02 verdict": {
+  "any_wrong": 8.793296703296704,
+  "any_wrong_ci": [
+   5.2052023809523815,
+   12.757845238095236
+  ],
+  "decided": 10.196731990231992,
+  "decided_ci": [
+   7.428311950549451,
+   13.188320131257628
+  ],
+  "wrong_share_of_issued": 23.269234373075676,
+  "decided_by_cap": {
+   "BBH": 15.5,
+   "MATH": 12.4,
+   "MUSR": 2.5,
+   "GPQA": 10.4
+  }
+ },
+ "Krisps tau=0.02 interval": {
+  "any_wrong": 0.0,
+  "any_wrong_ci": [
+   0.0,
+   0.0
+  ],
+  "decided": 1.7217402319902315,
+  "decided_ci": [
+   0.6686938034188031,
+   3.082041819291819
+  ],
+  "wrong_share_of_issued": 0.0,
+  "decided_by_cap": {
+   "BBH": 3.8,
+   "MATH": 2.3,
+   "MUSR": 0.0,
+   "GPQA": 0.8
+  }
+ },
+ "Krisps tau=0.05 verdict": {
+  "any_wrong": 6.41152380952381,
+  "any_wrong_ci": [
+   3.3471357142857143,
+   9.9805119047619
+  ],
+  "decided": 46.68186523199023,
+  "decided_ci": [
+   43.895196783424915,
+   49.425887999847376
+  ],
+  "wrong_share_of_issued": 3.4815701915187027,
+  "decided_by_cap": {
+   "BBH": 62.0,
+   "MATH": 4.6,
+   "MUSR": 40.6,
+   "GPQA": 79.5
+  }
+ },
+ "Krisps tau=0.05 interval": {
+  "any_wrong": 0.0,
+  "any_wrong_ci": [
+   0.0,
+   0.0
+  ],
+  "decided": 1.2827970085470084,
+  "decided_ci": [
+   0.524577152014652,
+   2.2546478021978
+  ],
+  "wrong_share_of_issued": 0.0,
+  "decided_by_cap": {
+   "BBH": 2.2,
+   "MATH": 1.7,
+   "MUSR": 0.0,
+   "GPQA": 1.3
+  }
+ },
+ "tuned ridge tau=0.02 verdict": {
+  "any_wrong": 11.349175824175827,
+  "any_wrong_ci": [
+   7.359517857142857,
+   15.657759157509155
+  ],
+  "decided": 10.568713064713062,
+  "decided_ci": [
+   8.096219116300366,
+   13.208377815934064
+  ],
+  "wrong_share_of_issued": 28.293000535134002,
+  "decided_by_cap": {
+   "BBH": 12.1,
+   "MATH": 14.3,
+   "MUSR": 3.8,
+   "GPQA": 12.1
+  }
+ },
+ "tuned ridge tau=0.02 interval": {
+  "any_wrong": 0.0,
+  "any_wrong_ci": [
+   0.0,
+   0.0
+  ],
+  "decided": 1.7001275946275942,
+  "decided_ci": [
+   0.7052063492063492,
+   2.94756568986569
+  ],
+  "wrong_share_of_issued": 0.0,
+  "decided_by_cap": {
+   "BBH": 3.6,
+   "MATH": 2.8,
+   "MUSR": 0.0,
+   "GPQA": 0.3
+  }
+ },
+ "tuned ridge tau=0.05 verdict": {
+  "any_wrong": 7.621769230769232,
+  "any_wrong_ci": [
+   4.305318040293042,
+   11.282542857142861
+  ],
+  "decided": 46.36099832112331,
+  "decided_ci": [
+   43.73209836309524,
+   49.017148824786325
+  ],
+  "wrong_share_of_issued": 4.690856756178087,
+  "decided_by_cap": {
+   "BBH": 63.6,
+   "MATH": 7.1,
+   "MUSR": 39.3,
+   "GPQA": 75.5
+  }
+ },
+ "tuned ridge tau=0.05 interval": {
+  "any_wrong": 0.05714285714285715,
+  "any_wrong_ci": [
+   0.0,
+   0.1685714285714286
+  ],
+  "decided": 3.1275952380952377,
+  "decided_ci": [
+   2.1008291666666663,
+   4.311591369047619
+  ],
+  "wrong_share_of_issued": 0.45676352590991104,
+  "decided_by_cap": {
+   "BBH": 2.2,
+   "MATH": 1.9,
+   "MUSR": 0.0,
+   "GPQA": 8.4
+  }
+ },
+ "blind tau=0.02 verdict": {
+  "any_wrong": 0.0,
+  "any_wrong_ci": [
+   0.0,
+   0.0
+  ],
+  "decided": 0.0,
+  "decided_ci": [
+   0.0,
+   0.0
+  ],
+  "wrong_share_of_issued": 0.0,
+  "decided_by_cap": {
+   "BBH": 0.0,
+   "MATH": 0.0,
+   "MUSR": 0.0,
+   "GPQA": 0.0
+  }
+ },
+ "blind tau=0.02 interval": {
+  "any_wrong": 0.0,
+  "any_wrong_ci": [
+   0.0,
+   0.0
+  ],
+  "decided": 0.0,
+  "decided_ci": [
+   0.0,
+   0.0
+  ],
+  "wrong_share_of_issued": 0.0,
+  "decided_by_cap": {
+   "BBH": 0.0,
+   "MATH": 0.0,
+   "MUSR": 0.0,
+   "GPQA": 0.0
+  }
+ },
+ "blind tau=0.05 verdict": {
+  "any_wrong": 4.797831501831502,
+  "any_wrong_ci": [
+   2.4446886446886458,
+   7.4485761904761905
+  ],
+  "decided": 17.749999999999996,
+  "decided_ci": [
+   17.749999999999996,
+   17.749999999999996
+  ],
+  "wrong_share_of_issued": 6.757509157509158,
+  "decided_by_cap": {
+   "BBH": 0.0,
+   "MATH": 0.0,
+   "MUSR": 0.0,
+   "GPQA": 71.0
+  }
+ },
+ "blind tau=0.05 interval": {
+  "any_wrong": 0.0,
+  "any_wrong_ci": [
+   0.0,
+   0.0
+  ],
+  "decided": 0.0,
+  "decided_ci": [
+   0.0,
+   0.0
+  ],
+  "wrong_share_of_issued": 0.0,
+  "decided_by_cap": {
+   "BBH": 0.0,
+   "MATH": 0.0,
+   "MUSR": 0.0,
+   "GPQA": 0.0
+  }
+ },
+ "tau=0.02 new minus old rule": {
+  "points": 8.474991758241758,
+  "ci": [
+   6.320672023809524,
+   10.741407829670331
+  ]
+ },
+ "tau=0.02 Krisps minus ridge": {
+  "points": -0.37198107448107437,
+  "ci": [
+   -2.0384601419413926,
+   1.2702674603174602
+  ]
+ },
+ "tau=0.02 Krisps minus blind": {
+  "points": 10.196731990231992,
+  "ci": [
+   7.378440521978022,
+   13.208468940781442
+  ]
+ },
+ "tau=0.05 new minus old rule": {
+  "points": 45.39906822344322,
+  "ci": [
+   42.491609741300365,
+   48.20024508928571
+  ]
+ },
+ "tau=0.05 Krisps minus ridge": {
+  "points": 0.32086691086691177,
+  "ci": [
+   -1.7073934065934049,
+   2.3874775793650795
+  ]
+ },
+ "tau=0.05 Krisps minus blind": {
+  "points": 28.93186523199024,
+  "ci": [
+   26.16171513659952,
+   31.691804861111113
+  ]
+ }
+}
