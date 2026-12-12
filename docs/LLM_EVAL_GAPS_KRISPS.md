@@ -3,7 +3,7 @@
 - **Version 2, 2026-12-12.** Refocused on current models, after Nelson's feedback that retiring GPT-4o/4.1 snapshots don't sell.
 - **Scope:** current versions of the main LLM families plus open weights run locally (Ollama, llama.cpp, vLLM). The question for each: what went wrong at a recent version change, and could Krisps have caught it?
 - **Krisps baseline:** REPORT_v6.md, SUMMARY_STUDIES_4_7.md, RESULTS_STUDY8 to 11, new_maths/RESULTS_NEWMATHS.md, RSR_TO_KRISPS_FINDINGS.md.
-- **Status:** desk research. Nothing below was run. Every "test" is a proposal to pre-register before data are touched.
+- **Status:** desk research, with one exception: Detector 4 (section 4) was run on 2026-12-12 (results in RESULTS_DETECTOR.md). Every other "test" is a proposal to pre-register before data are touched.
 
 **Labels.**
 - **[Read]** means I read it on the cited page (some pages via the fetch tool's stored copy, dated where it said so).
@@ -169,6 +169,57 @@ It works whenever a vendor reroutes, retires or moves an alias, without re-runni
 3. The decided share is at least half the paired share (LLMDrift gave 0.53).
 
 **Falsified if:** error exceeds α + 3 MC SE, or the decided share is below about a quarter of the paired share (valid but useless, as in Study 11).
+
+### Detector 4 (new, run 2026-12-12): CAFT-2 artefact guard, before the verdict
+
+This one is not a proposal: it was built, pre-registered and run on fresh data. Full write-up in
+[RESULTS_DETECTOR.md](RESULTS_DETECTOR.md); maths and limits in [NEW_DETECTOR.md](NEW_DETECTOR.md);
+code in `experiments/new_detector/`.
+
+**Claim.** Before Krisps issues "worse / better / no change" on a capability, CAFT-2 asks whether the
+item flips look like a capability change at all. It anchors the upgrade against a *cohort* of other
+labs' models (Rasch item difficulties b_i estimated from models outside the pair), so a scoring-pipeline
+artefact — an answer-parsing break, a template swap — leaves a directional signature in *which* items
+flip that a real capability change does not. When it fires, the output for that capability is
+**"pipeline-suspect"** instead of a verdict.
+
+**Run and result [Krisps evidence].** Fresh HELM MMLU data, 52 subjects never used in development,
+60 calibration units and 48 held-out test units drawn from 12 real upgrade pairs (Research, Google,
+Qwen, AI21, DeepSeek), 20 seeds per injection, false-alarm rate calibrated at 5%:
+
+- A random answer-parsing break hidden inside a real upgrade was caught **27% of the time when it hit
+  5% of items and 91% at 10%**, with **0 of 48 false alarms** on the real (unmodified) upgrades.
+- Held to the same false-alarm rate, accuracy change, McNemar, Page-Hinkley, CUSUM and change-point
+  tests caught **0%** at both break sizes — the flips a scoring break causes are invisible to
+  aggregate score comparisons.
+- In all 266 alarms across the run, the detector named the artefact type correctly (266/266).
+- **It does not reliably detect leaks or swaps.** Contamination-style gains were caught on the HELM
+  Lite training labs but not on MMLU (0.3% at 5%, 3.4% at 10%); same-accuracy swaps were missed by
+  everything that uses only right/wrong bits. Krisps should state this rather than imply full artefact
+  coverage.
+- The false-alarm promise is conformal (Thm D4) and rests on test upgrades resembling calibration
+  upgrades; it held on held-out labs but has not been tested on 2026 models.
+
+**How it fits the gaps above.** It is the missing first half of Detector 2: Detector 2 flags verdicts
+that flip *between* pipelines; CAFT-2 flags a verdict that is already contaminated *within* one
+pipeline. Marginlab tracks Assistant Code end to end, so a harness change and a model change look the
+same there — CAFT-2 is the test that separates them before a verdict is issued. It also strengthens
+the Detector 3 archive: a reroute detected against an archived record is only trustworthy if the
+archived items themselves are clean, and the local open-weights study (section 3, last row) is the
+cheapest place to run the guard, since the stack is fully observable and costs no API fees.
+
+**Novelty caveat.** DISCERN ([arXiv 2609.17560](https://arxiv.org/html/2609.17560), updated 2026-12-11)
+already gives anytime-valid safe-or-regression verdicts on 109 real LLM updates, likely from the same
+HELM records, and Xu & Wu do item-level four-class verdicts. "Verdict on an upgrade" is crowded. A
+guard that says *when not to trust* such verdicts — with a named artefact type and a calibrated
+false-alarm rate — is the cleaner point of difference, alongside the certified "no change" and the
+per-capability family-wise guarantee.
+
+**How it would be falsified further.** The v2 run's own pre-registered tests: leak power ≥ 30%
+(**failed**, 0.3%) and validity ≤ 5% false alarms (**passed**, 0/48). Next falsification targets:
+inject a break into a 2026 flagship's serving stack (Ollama template swap is the cheapest) and check
+the guard fires; run it on an A/A stream of a pinned ID and check the false-alarm promise holds at
+daily sample sizes.
 
 ### Supporting test: head-to-head with Xu & Wu
 
