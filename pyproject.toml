@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "krisps"
-version = "0.1.0"
-description = "Statistical tests and calibration tools for Reference State Recovery"
+version = "0.2.0"
+description = "Statistical tests and calibration tools for Reference State Recovery, with a CAFT-2 scoring-artefact guard"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.1", "scikit-learn>=1.3", "PyYAML>=6.0", "matplotlib>=3.8"]
 

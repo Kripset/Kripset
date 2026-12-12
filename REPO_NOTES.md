@@ -12,6 +12,12 @@ widely.
   material are distinguishable.
 - Changed the sibling RSR link from a local relative path to its GitHub URL.
 - Removed "software-system transfer studies" from the package description.
+- Added the reusable CAFT-2 artefact-guard API: `src/krisps/caft2.py`
+  (`extract_features`, `CAFT2Calibrator`, `CAFT2Guard`), unit tests
+  (`tests/test_caft2.py`, `tests/test_caft2_api.py`), usage doc
+  (`docs/CAFT2_API.md`), and package exports in `src/krisps/__init__.py`.
+  No new dependencies (numpy/scipy were already required). Bumped the package
+  version to 0.2.0 for the new public API.
 
 ## Owner decisions needed
 
