@@ -13,10 +13,6 @@ The question each time was whether a route recovers this person's healthy or pre
 
 Everything here is simulation. The open real-data sources (PhysioNet demos, NHANES) were refused by the network proxy throughout.
 
-![Pre-registered outcomes by route and disease](cross_disease_routes.png)
-
-**Figure.** Each point is a route's median relative error divided by Kreg's, on a log scale. Filled circles: the pre-registered claim held. Open circles: it failed. The square is a secondary, descriptive result.
-
 Reviewer caveats:
 - `*` Holds only at 0.5% CV. Current carbamylated haemoglobin assays run at about 11%, where the ratio is 6.10. The target is pre-event urea, from a different simulator round.
 - `†` Holds only under a proportional HbA1c calibration, with a glucose sensor that starts while glucose still equals the target. Under the ADAG calibration it ties.
@@ -114,4 +110,4 @@ The strict claim is that the person's own post-onset data alone recover the heal
 - out/*.json and results_v5.json.
 - explore_v5.json.
 - review/ (REVIEW_v5.md and the reviewer's scripts and outputs).
-- cross_disease_routes.png.
+- `cross_disease_routes.png` (not committed with this archived report).
