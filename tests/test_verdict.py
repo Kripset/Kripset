@@ -4,8 +4,18 @@ import pytest
 from scipy.stats import norm
 
 from krisps.verdict import (
-    c_of, ceiling_decide_prob, proc_cts, proc_fixed, proc_fvr, qval, region_probs,
-    sidak_level, truth_label, verdict, verdict_unseen_reference, wrong_prob,
+    c_of,
+    ceiling_decide_prob,
+    proc_cts,
+    proc_fixed,
+    proc_fvr,
+    qval,
+    region_probs,
+    sidak_level,
+    truth_label,
+    verdict,
+    verdict_unseen_reference,
+    wrong_prob,
 )
 
 ALPHA, TAU = 0.10, 0.02
@@ -27,7 +37,7 @@ def test_qval_matches_rule_lemma_N1():
 
 
 def test_zero_sigma_is_undecided():
-    q, lab = qval(np.array([0.5]), np.array([0.0]), TAU)
+    _q, lab = qval(np.array([0.5]), np.array([0.0]), TAU)
     assert lab[0] == 0 and verdict(np.array([0.5]), np.array([0.0]), TAU, 0.1)[0] == 0
 
 
