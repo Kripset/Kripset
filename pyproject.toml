@@ -11,6 +11,7 @@ requires-python = ">=3.9"
 dependencies = ["numpy>=1.23", "matplotlib>=3.6"]
 
 [project.scripts]
+arviv = "reference_state_recovery.exp16:main"
 rsr-simulate = "reference_state_recovery.exp16:main"
 rsr-route1-simulate = "reference_state_recovery.route1:main"
 rsr-route3-simulate = "reference_state_recovery.route3:main"
