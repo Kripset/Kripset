@@ -1,6 +1,6 @@
 # Krisps
 
-Krisps is a statistical test for one question: after a model update, did a specific capability get worse, better, or stay the same?
+Krisps is a statistical test for one question: after a model update, did a specific capability get worse, better, or stay the same? Can the error rate be guaranteed and fixed before the run, not a tuned threshold.
 
 Benchmark scores are noisy. A raw before-and-after comparison can make a stable model look broken. In the LLMDrift study of the GPT-4 and GPT-3.5 March-to-June 2023 changes, a simple comparison gave the wrong verdict 12.9% of the time; Krisps gave the wrong verdict 0.4%. Drift detectors caught only about 40% of real changes and could not say which capability moved.
 
