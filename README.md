@@ -12,6 +12,7 @@ Nelson Igbiriki's paper, *Reference State Recovery: Set-Valued Estimation of an 
 
 ## Supporting folders
 
+- [paper1/](paper1/README.md) — Paper 1, draft 5 (17 Dec 2026): domain-free identification theory, LaTeX source, built PDF, numerical checks and the draft 3.1 audit.
 - [main/](main/README.md) — shared reference-state model and how the three routes supply missing information.
 - [src/](src/README.md) — installable Python package with simulations for all three routes.
 - [lean/](lean/README.md) — Lean formalization of the shared equilibrium identity and structural route claims.
