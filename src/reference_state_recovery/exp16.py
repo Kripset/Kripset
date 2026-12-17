@@ -8,7 +8,9 @@ or execute this file directly from the repository root.
 import argparse
 import json
 import os
+
 import numpy as np
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "results"))
 P, K, NC, SA, SG, ALPHA = 4, 2, 3, 0.15, 0.3, 0.1
@@ -35,7 +37,7 @@ def draw(rng, c_str, h_str):
             Ap = A + D
             if sig(Ap)[-1] > 1e-3 and np.linalg.eigvals(Ap).real.max() < -0.05: break
     g = 1.6 + Bmat@cov + SG*rng.standard_normal(P)
-    return dict(c=cov, A=A, g=g, D=D, Ap=Ap, m0=-np.linalg.solve(A, g))
+    return {"c": cov, "A": A, "g": g, "D": D, "Ap": Ap, "m0": -np.linalg.solve(A, g)}
 
 def oq(v, a):
     n = len(v); k = int(np.ceil((1-a)*(n+1)))
@@ -70,8 +72,8 @@ def project(x, e):
 def run(theta_deg, seed):
     rng = np.random.default_rng(seed); th = np.deg2rad(theta_deg)
     cs, hs = KAPPA*np.cos(th), KAPPA*np.sin(th)
-    out = dict(err_plug=[], err_cent=[], err_cov=[], err_cov_proj=[], xi_plug=[], xi_cent=[], xi_ratio=[], bnd_plug=[], bnd_cent=[], cov_cent=[], cov_plug=[],
-               ident=[], proj_viol=0, proj_pyth_viol=0, proj_n=0, eps_over_rho=[])
+    out = {"err_plug": [], "err_cent": [], "err_cov": [], "err_cov_proj": [], "xi_plug": [], "xi_cent": [], "xi_ratio": [], "bnd_plug": [], "bnd_cent": [], "cov_cent": [], "cov_plug": [],
+               "ident": [], "proj_viol": 0, "proj_pyth_viol": 0, "proj_n": 0, "eps_over_rho": []}
     for r in range(R_COH):
         est = [draw(rng, cs, hs) for _ in range(N_EST)]; cal = [draw(rng, cs, hs) for _ in range(N_CAL)]
         for q in est+cal: q["Dh"] = q["D"] + SE*rng.standard_normal((P, P))
@@ -104,16 +106,16 @@ def run(theta_deg, seed):
                 out["err_cov_proj"].append(d1/n0)
     med = lambda k: float(np.median(out[k]))
     fin = lambda k: float(np.median([x for x in out[k] if np.isfinite(x)])) if any(np.isfinite(x) for x in out[k]) else None
-    return dict(theta_deg=theta_deg, common_share=float(np.cos(th)**2), n=len(out["err_plug"]),
-        med_err_plug=med("err_plug"), med_err_cent=med("err_cent"), err_ratio=med("err_cent")/med("err_plug"),
-        frac_cent_beats_plug=float(np.mean(np.array(out["err_cent"]) < np.array(out["err_plug"]))),
-        med_err_cov=med("err_cov"), med_err_cov_proj=med("err_cov_proj"),
-        med_xi_plug=med("xi_plug"), med_xi_cent=med("xi_cent"),
-        med_xi_ratio=med("xi_ratio"), med_eps_over_rho=med("eps_over_rho"),
-        unbounded_plug=float(np.mean(~np.isfinite(out["bnd_plug"]))), unbounded_cent=float(np.mean(~np.isfinite(out["bnd_cent"]))),
-        med_bound_plug=fin("bnd_plug"), med_bound_cent=fin("bnd_cent"),
-        coverage_cent=float(np.mean(out["cov_cent"])), coverage_plug=float(np.mean(out["cov_plug"])),
-        max_identity_err=float(np.max(out["ident"])), proj_n=out["proj_n"], proj_violations=out["proj_viol"], proj_pyth_violations=out["proj_pyth_viol"])
+    return {"theta_deg": theta_deg, "common_share": float(np.cos(th)**2), "n": len(out["err_plug"]),
+        "med_err_plug": med("err_plug"), "med_err_cent": med("err_cent"), "err_ratio": med("err_cent")/med("err_plug"),
+        "frac_cent_beats_plug": float(np.mean(np.array(out["err_cent"]) < np.array(out["err_plug"]))),
+        "med_err_cov": med("err_cov"), "med_err_cov_proj": med("err_cov_proj"),
+        "med_xi_plug": med("xi_plug"), "med_xi_cent": med("xi_cent"),
+        "med_xi_ratio": med("xi_ratio"), "med_eps_over_rho": med("eps_over_rho"),
+        "unbounded_plug": float(np.mean(~np.isfinite(out["bnd_plug"]))), "unbounded_cent": float(np.mean(~np.isfinite(out["bnd_cent"]))),
+        "med_bound_plug": fin("bnd_plug"), "med_bound_cent": fin("bnd_cent"),
+        "coverage_cent": float(np.mean(out["cov_cent"])), "coverage_plug": float(np.mean(out["cov_plug"])),
+        "max_identity_err": float(np.max(out["ident"])), "proj_n": out["proj_n"], "proj_violations": out["proj_viol"], "proj_pyth_violations": out["proj_pyth_viol"]}
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)

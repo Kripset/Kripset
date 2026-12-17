@@ -9,7 +9,6 @@ import os
 
 import numpy as np
 
-
 P = 4
 CHANNEL_COUNTS = (0, 1, 2, 3, 4, 6)
 REPLICATES = 500
