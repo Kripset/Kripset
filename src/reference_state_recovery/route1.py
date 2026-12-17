@@ -10,7 +10,6 @@ import os
 
 import numpy as np
 
-
 P = 3
 VISIT_COUNTS = (3, 4, 6)
 REPLICATES = 200
