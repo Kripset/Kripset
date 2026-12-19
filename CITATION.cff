@@ -1,6 +1,16 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the associated paper."
-title: "Reference State Recovery: Set-Valued Estimation of an Unobserved Counterfactual Baseline"
+title: "RSR-Clinical-Baseline-Recovery"
+message: "If you use this software or research framework, please cite it using these metadata."
+type: software
 authors:
-  - family-names: Igbiriki
-    given-names: Nelson Dorbo
+  - alias: "medtechNelson"
+    name-particle: "Nelson"
+    orcid: "https://orcid.org"
+    website: "https://vercel.app"
+repository-code: "https://github.com"
+url: "https://vercel.app"
+keywords:
+  - medical-engineering
+  - clinical-systems
+  - ai-ml
+  - independent-research
