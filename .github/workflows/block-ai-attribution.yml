@@ -1,0 +1,15 @@
+name: Block AI Attribution
+on: [push, pull_request]
+jobs:
+  check-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject Claude/AI authors or trailers
+        run: |
+          if git log -n 10 --format="%an %ae %B" | grep -qiE "(Co-Authored-By:.*(Claude|Codex)|Claude-Session:|noreply@anthropic\.com|^claude )"; then
+            echo "❌ Blocked: AI author or attribution trailer detected."
+            exit 1
+          fi
