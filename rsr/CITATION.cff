@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "rsr"
+message: "If you use this software or research framework, please cite it using these metadata."
+type: software
+authors:
+  - family-names: "Igbiriki"
+    given-names: "Nelson"
+    alias: "medtechNelson"
+    orcid: "https://orcid.org"
+    website: "https://vercel.app"
+repository-code: "https://github.com/Cybvar/RSR"
+url: "https://vercel.app"
+keywords:
+  - biomedical-engineering
+  - digital-health
+  - medical-ai
+  - state-recovery
+  - reference-state-recovery

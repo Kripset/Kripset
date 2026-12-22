@@ -1,0 +1,17 @@
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+paper/main.pdf
+# Python
+__pycache__/
+*.pyc
+.DS_Store
+# Zenodo upload files (built, not tracked)
+release/zenodo_v1_upload/
