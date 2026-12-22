@@ -1,0 +1,29 @@
+{
+  "route": 1,
+  "seed": 42,
+  "measurement_noise_sd": 0.01,
+  "drift_basis": [
+    "s",
+    "s^2"
+  ],
+  "results_by_visit_count": {
+    "3": {
+      "visits": 3,
+      "replicates": 1,
+      "median_relative_reference_error": 0.046414928255745606,
+      "p90_relative_reference_error": 0.046414928255745606
+    },
+    "4": {
+      "visits": 4,
+      "replicates": 1,
+      "median_relative_reference_error": 0.07846413890969825,
+      "p90_relative_reference_error": 0.07846413890969825
+    },
+    "6": {
+      "visits": 6,
+      "replicates": 1,
+      "median_relative_reference_error": 0.02113186750946169,
+      "p90_relative_reference_error": 0.02113186750946169
+    }
+  }
+}
