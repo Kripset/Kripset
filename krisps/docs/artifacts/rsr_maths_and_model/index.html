@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSR maths and model</title>
+<meta name="claude:search" content="A long-form technical explainer of the Reference State Recovery (RSR) mathematics: definitions, the reference set, three recovery routes, memory theorems, information bounds, what fails, and pre-registered simulation outcomes. Each result carries an evidence tag. Set like a central bank bulletin, white with deep teal, with a dot plot of route error ratios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#555c63,#9fb0b2);--teal:light-dark(#0b5d63,#5cc2c9);--rule:light-dark(#d9dddf,#24363a);--soft:light-dark(#eef5f5,#132226);--fail:light-dark(#9a3b1f,#f08a6a);--warn:light-dark(#8a6a00,#e0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.2vw,48px);max-width:30ch}
+h2{font-size:clamp(26px,3.2vw,36px);margin-top:.2em}
+h3{font-size:21px;margin-top:1.6em}
+p,li{max-width:70ch}
+a{color:var(--teal)}
+.lede{font-size:18px;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:24px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.figs{border-top:2px solid var(--ink)}
+.fig{border-bottom:1px solid var(--rule);padding:12px 0}
+.fig b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-size:34px;font-weight:400;color:var(--teal);line-height:1.1}
+.fig.f b{color:var(--fail)}
+.fig span{font-size:14px;color:var(--mute)}
+.plot{border-top:2px solid var(--ink);padding-top:8px}
+.grp{font-family:"Libre Caslon Text",Georgia,serif;font-size:18px;margin:14px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:10px;align-items:center;min-height:30px;font-size:14px}
+.row .lab{color:var(--ink)}
+.trk{position:relative;height:30px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--rule)}
+.one{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--mute)}
+.dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:var(--teal)}
+.dot.f{background:var(--bg);border:2.5px solid var(--fail)}
+.dot.d{border-radius:2px;background:var(--mute)}
+.val{position:absolute;top:50%;transform:translate(10px,-50%);font-size:13px;white-space:nowrap;color:var(--teal);font-weight:600}
+.val.f{color:var(--fail)}.val.d{color:var(--mute)}
+.val.l{transform:translate(calc(-100% - 10px),-50%)}
+.axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute);margin-top:6px}
+.axis .ticks{position:relative;height:20px}
+.axis .ticks i{position:absolute;transform:translateX(-50%);font-style:normal}
+@media(max-width:560px){.row,.axis{grid-template-columns:minmax(0,1fr)}.axis>div:first-child{display:none}.row{gap:0}}
+.note{font-size:13.5px;color:var(--mute)}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--rule);font-size:14px;white-space:nowrap;background:var(--bg)}
+.nav a{flex:none;text-decoration:none}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+.tag{display:inline-block;font:600 12.5px/1 Inter,sans-serif;padding:4px 7px;border-radius:3px;vertical-align:2px;margin-right:4px;white-space:nowrap}
+.t-p{background:var(--teal);color:var(--bg)}
+.t-c{border:1.5px solid var(--teal);color:var(--teal)}
+.t-s{background:var(--soft);color:var(--teal);border:1px solid var(--rule)}
+.t-e{border:1.5px dashed var(--warn);color:var(--warn)}
+.t-v{border:1.5px dashed var(--fail);color:var(--fail)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 24px;font-size:14px;margin-top:8px}
+.legend div{border-top:1px solid var(--rule);padding-top:8px}
+.eq{font-family:"Libre Caslon Text",Georgia,serif;font-size:17px;background:var(--soft);padding:10px 14px;border-left:3px solid var(--teal);margin:10px 0;overflow-x:auto;white-space:pre-wrap;max-width:76ch}
+.res{border-top:1px solid var(--rule);padding:14px 0 6px}
+.res h4{margin:0 0 6px;font:600 16px/1.4 Inter,sans-serif}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 40px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:1.5px solid var(--ink)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--teal);font-weight:600}.no{color:var(--fail);font-weight:600}
+.alt{background:var(--soft)}
+details{border-top:1px solid var(--rule);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+img{max-width:100%;height:auto;background:#fff}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<p class="note">Reference State Recovery · research notes compiled 11 December 2026 · simulation only, no patient data</p>
+<h1>The maths identifies the healthy reference under stated conditions. Only outside information has beaten a population reference.</h1>
+<div class="top">
+<div>
+<p class="lede">RSR treats a person's disease-free state as an unknown and reports it as a set. The algebra says exactly what each source of information can identify. Across five pre-registered simulation rounds (the paper's benchmark, then v3 to v6), an old record of the person (Route 3) and a labelled cohort (Route 2) beat the best population regression. The person's own post-onset data alone (Route 1) did not, with any assay in use today.</p>
+<div class="plot" id="plot" aria-label="Dot plot of route error divided by population reference error">
+<p class="note" style="margin:0">Route's median error ÷ population regression (Kreg) error, log scale. Left of the line, the route is closer. Current standing after all reviews.</p>
+<div id="rows"></div>
+<div class="axis"><div></div><div class="ticks" id="ticks"></div></div>
+<p class="note">Filled: pre-registered claim held. Open: failed. Square: descriptive only. Sources: REPORT.md (AKI, v3), REPORT_v4.md (carbamylated Hb), REPORT_v5.md (type 2), REPORT_v6.md (steroid and prostate, fixed re-test).</p>
+</div>
+</div>
+<div class="figs">
+<div class="fig"><b>0.43</b><span>Route 3, one old creatinine value, acute kidney injury. Strongest result in the series (73% of people closer than Kreg).</span></div>
+<div class="fig"><b>0.62 / 0.64</b><span>Routes 3 and 2 in steroid hyperglycaemia after the v6 fix, both held.</span></div>
+<div class="fig f"><b>4.07</b><span>Route 1, serial HbA1c at today's 1.1% between-run CV. Predicted by the Cramér-Rao bound to the decimal (13.7% closer).</span></div>
+<div class="fig f"><b>42</b><span>Cramér-Rao SD of log benign PSA from seven annual values, 4-year doubling time. Identified, but carries almost no information.</span></div>
+<div class="fig"><b>0.5%</b><span>Assay CV at which carbamylated Hb would make Route 1 win in AKI. The only published figure found was 11%.</span></div>
+</div>
+</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections">
+<a href="#status">Evidence tags</a><a href="#objects">Objects</a><a href="#set">Reference set</a><a href="#routes">Three routes</a><a href="#memory">Memory theorems</a><a href="#acute">Acute kinetics</a><a href="#bounds">Information bounds</a><a href="#fails">What fails</a><a href="#prereg">Pre-registered outcomes</a><a href="#claims">Where the claim stands</a><a href="#krisps">Link to Krisps</a><a href="#limits">Limits</a>
+</nav>
+
+<section class="band" id="status"><div class="wrap">
+<h2>How to read the tags</h2>
+<p>Every result below carries one tag. Nothing here is validated on patients. The proxy refused physionet.org and wwwn.cdc.gov throughout, so every number is simulated.</p>
+<div class="legend">
+<div><span class="tag t-p">Proven</span> A written proof exists: Appendix B of the RSR paper, or a derivation in the THEOREMS files. Where an independent reviewer re-derived it, that is said.</div>
+<div><span class="tag t-c">Checked</span> Verified symbolically (sympy residual, Jacobian rank) or by an exact numerical check such as a cell-by-cell simulation.</div>
+<div><span class="tag t-s">Simulation</span> An outcome of a frozen, pre-registered simulation run. Evidence about the simulator, not about people.</div>
+<div><span class="tag t-e">Exploratory</span> Run on non-benchmark seeds, not frozen. Suggestive only.</div>
+<div><span class="tag t-v">Provisional</span> Proposed, not yet approved by the project owner. Must not be implemented.</div>
+</div>
+</div></section>
+
+<section class="band alt" id="objects"><div class="wrap">
+<h2>The setting: three baselines and one identity</h2>
+<p>Source: <i>Reference State Recovery: Set-Valued Estimation of an Unobserved Counterfactual Baseline</i> (RSR_1_Existing_Format.docx), sections 1 to 2.</p>
+<div class="cols">
+<div>
+<h3>Objects</h3>
+<ul>
+<li><b>Adapted baseline m<sub>a</sub></b>: the equilibrium the person occupies now. Observed.</li>
+<li><b>Disease-free counterfactual baseline m<sub>0</sub></b>: the equilibrium the same person would occupy without the alteration. Never observed. The target.</li>
+<li><b>Constitutional baseline</b>: the set of states compatible with the preserved structure, the part of regulation the disease does not change. A constraint, not a state.</li>
+<li><b>Plug-in point m̂<sub>0</sub> = −A′<sup>−1</sup>g</b>: the centre of the reference set. Under A3 it equals the adapted state numerically, and is named separately so a centre is not mistaken for the reference.</li>
+</ul>
+</div>
+<div>
+<h3>Assumptions A1 to A4</h3>
+<ul>
+<li><b>A1.</b> Before onset ṁ = Am + g, A Hurwitz, g ≠ 0, so m<sub>0</sub> = −A<sup>−1</sup>g.</li>
+<li><b>A2.</b> After onset ṁ = A′m + g̃, with A′ = A + Δ Hurwitz and g̃ = g + b.</li>
+<li><b>A3.</b> No forcing offset (b = 0). A special case: in two published glucose-insulin models A3 failed by a median of 71% of ‖g‖.</li>
+<li><b>A4.</b> The data identify A′ and the post-onset forcing. The unaltered system is not observed.</li>
+</ul>
+</div>
+</div>
+<div class="res"><h4><span class="tag t-p">Proven</span> Proposition 1, the master identity</h4>
+<div class="eq">A′m<sub>0</sub> + g̃ = Δm<sub>0</sub> + b,   m<sub>0</sub> − m<sub>a</sub> = A′<sup>−1</sup>(Δm<sub>0</sub> + b)</div>
+<p>(c) For any candidate healthy system (Â, ĝ), the estimate m̂ = −Â<sup>−1</sup>ĝ has the exact error Â(m<sub>0</sub> − m̂) = (Â − A)m<sub>0</sub> + (ĝ − g). Every route in RSR produces such a candidate, so every route has an exact error identity.</p>
+<p>(d) <b>One post-onset visit does not identify the reference.</b> With b unrestricted, every m ≠ 0 is the healthy equilibrium of some admissible system. Under A3, every m in a neighbourhood of m<sub>a</sub> is, through the rank-one alteration Δ = A′(m − m<sub>a</sub>)mᵀ/‖m‖². The missing information has to come from somewhere, and the three routes are the three places it can come from.</p>
+</div>
+</div></section>
+
+<section class="band" id="set"><div class="wrap">
+<h2>The reference set is bounded exactly while ξ = ρ/σ<sub>min</sub>(A′) is below 1</h2>
+<p>An alteration class Γ is a set of matrices the modeller asserts contains Δ. The reference set is S(Γ) = {m ≠ 0 : r(m) ∈ Γm}, with residual field r(m) = A′m + g̃. The backward error η(m) = ‖r(m)‖/‖m‖ is the smallest alteration that would make m the reference.</p>
+<div class="cols">
+<div class="res"><h4><span class="tag t-p">Proven</span> Proposition 2: soundness, monotonicity, exactness</h4>
+<p>If Δ ∈ Γ then m<sub>0</sub> ∈ S(Γ). Larger classes give larger sets. For the norm class ‖D‖ ≤ ρ the set is {η ≤ ρ}, and it is the identified set (Manski's sense) when ρ is below the real stability radius of A′. Without any class, the data allow at least a half-space, so the class is what makes reconstruction possible.</p></div>
+<div class="res"><h4><span class="tag t-p">Proven</span> Proposition 3: the norm class</h4>
+<p>For ρ &lt; σ the set is an ellipsoid {(m − y<sub>0</sub>)ᵀΛ(m − y<sub>0</sub>) ≤ ν²}, Λ = A′ᵀA′ − ρ²I. Its relative diameter is at most 2ξ/(1 − ξ²). At ξ ≥ 1 it contains a ray. The ellipsoid and threshold restate Calafiore and El Ghaoui (2004); the paper says so.</p></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>ξ = ρ/σ</th><th>Sharp diameter bound 2ξ/(1−ξ²)</th><th>Reading</th></tr></thead>
+<tbody>
+<tr><td class="n">0.05</td><td class="n">0.100</td><td>A tenth of ‖m̂<sub>0</sub>‖</td></tr>
+<tr><td class="n">0.10</td><td class="n">0.202</td><td>A fifth</td></tr>
+<tr><td class="n">0.20</td><td class="n">0.417</td><td>About two fifths</td></tr>
+<tr><td class="n">1/3</td><td class="n">0.750</td><td>Three quarters</td></tr>
+<tr><td class="n">0.50</td><td class="n">1.333</td><td>Rarely informative</td></tr>
+<tr><td class="n">≥ 1</td><td class="n">unbounded</td><td>Set contains a ray</td></tr>
+</tbody></table></div>
+<p class="note">Table 3 of the paper. In 1,361 random systems with ξ &lt; 0.5, the true diameter was 0.60 to 0.95 of the simpler bound 2ξ/(1−ξ).</p>
+<div class="cols">
+<div class="res"><h4><span class="tag t-p">Proven</span> Propositions 4 and 5: preserved structure</h4>
+<p>A preserved left space L (with LᵀΔ = 0) cuts the set to dimension p − k and is invariant under linear changes of coordinates. It can be learned from a cohort observed on both sides of onset, with a Wedin-type bound sin θ ≤ ‖E‖/σ̂<sub>r</sub> on the angle error.</p></div>
+<div class="res"><h4><span class="tag t-c">Checked</span> What ρ costs if it is wrong</h4>
+<p>With ρ set to 0.5, 0.7, 0.8, 0.9 and 1.0 times the true norm, the set contained the reference in 29%, 64%, 80%, 92% and 100% of cases. A forcing offset of 5% of ‖g‖ that A3 ignores dropped containment to 75%; adding the offset bound β restored it to 100%. (Paper §13.1, linear simulation.)</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="routes"><div class="wrap">
+<h2>Three routes supply the missing information</h2>
+<p>Each gives a candidate healthy system (Â, ĝ) and the estimate −Â<sup>−1</sup>ĝ, with the exact error of Proposition 1(c).</p>
+<div class="cols">
+<div class="res"><h4><span class="tag t-p">Proven</span> Route 1, Theorem R1: the person's own later visits</h4>
+<p>Visits at s<sub>1</sub> &lt; … &lt; s<sub>K</sub> give A′(s<sub>k</sub>), g̃(s<sub>k</sub>). If the drift is of low rank (r fixed directions), combinations ℓ that annihilate every increment satisfy ℓᵀ(A′(s<sub>k</sub>)m<sub>0</sub> + g̃(s<sub>k</sub>)) = 0 exactly. For one drift direction the visits give a curve of candidates</p>
+<div class="eq">m(c) = −(A′(s<sub>1</sub>) − cG)<sup>−1</sup>(g̃(s<sub>1</sub>) − ch)</div>
+<p>An anchor picks the point: a known onset with growth law φ(s) = s<sup>α</sup> recovers m<sub>0</sub> exactly; one old value leaves at most p candidates. With K ≥ r + 2 visits the rank-r residual tests the drift premise on the person's own data.</p></div>
+<div class="res"><h4><span class="tag t-p">Proven</span> Route 2, Theorem R2: one visit plus a cohort</h4>
+<p>Centre the alteration on a cohort with centres D, b̄ and bounds ε, β<sub>c</sub>. With A<sub>c</sub> = A′ − D:</p>
+<div class="eq">A<sub>c</sub>(m<sub>0</sub> − m<sub>c</sub>) = (Δ − D)m<sub>0</sub> + (b − b̄)</div>
+<p>The centred estimate has the smaller guarantee only when ξ<sub>c</sub> &lt; ξ, which must be checked on the cohort. A residual-centred form with shrinkage λ tends, as λ → ∞, to the population mean-shift estimate. The cohort must meet Table 4: same disease process and measurement protocol (exchangeability, H2).</p></div>
+<div class="res"><h4><span class="tag t-p">Proven</span> Route 3, Theorem R3 and Proposition 6: records and laws</h4>
+<p>Each channel is a premise, a constraint and a miss probability α<sub>k</sub>. Stacked level constraints Cm<sub>0</sub> = v + δ, ‖δ‖ ≤ τ: rank p fixes m<sub>0</sub> within diameter 2τ/σ<sub>min</sub>(C); rank q &lt; p leaves p − q directions open. All channels hold together with probability at least 1 − Σα<sub>k</sub>, no independence needed. Adding a channel never enlarges the set; an empty set means a premise is false.</p></div>
+<div class="res"><h4><span class="tag t-p">Proven</span> Proposition 7: the reconstruction horizon</h4>
+<p>The set stays below tolerance τ until s<sub>g</sub> = inf{s : ρ(s) &gt; ξ<sub>τ</sub>σ(s)}. Under constant drift the horizon in relaxation times is ξ/Ψ, with the alteration number Ψ = ‖G‖/σ². Ψ has no theoretical value: it must be measured per disease from a cohort observed on both sides of onset.</p></div>
+</div>
+<div class="res"><h4><span class="tag t-s">Simulation</span> The paper's own benchmark (glucose-insulin models)</h4>
+<p>Route 1 was exact when its drift premise held and onset was known. In the pre-registered benchmark neither Route 1's estimate from fitted dynamics nor Route 2 came closer than a healthy-population average at any spread tested. The person's own levels did: a straight-line level trend in one model (G2), and one old value plus that trend in every primary setting of both models.</p>
+</div>
+</div></section>
+
+<section class="band" id="memory"><div class="wrap">
+<h2>Memory theorems: how much of the pre-onset state survives in a slow marker</h2>
+<div class="cols">
+<div class="res"><h4><span class="tag t-p">Proven</span> Theorem M (exponential memory)</h4>
+<p>If a slow state obeys h′ = λ(x − h), then</p>
+<div class="eq">x<sub>0</sub> = e<sup>λT</sup>[h(T) − ∫<sub>0</sub><sup>T</sup> λe<sup>−λ(T−u)</sup>x(u) du]</div>
+<p>Errors are amplified by e<sup>λT</sup>. Proposition 1(d) is the limit λT → ∞. (THEOREMS.md)</p></div>
+<div class="res"><h4><span class="tag t-p">Proven</span> <span class="tag t-c">Checked</span> Theorem M*: age-structured pool</h4>
+<p>For carriers with age survival S(s) collecting irreversible adduct at gain g:</p>
+<div class="eq">H(t) = g ∫<sub>0</sub><sup>∞</sup> S(s)[x(t − s) + c<sub>0</sub>] ds
+dH/dt = g[x(t) − E x(t − A)]</div>
+<p>Exponential S gives back Theorem M. Red cells have S = 1 − s/L. The background c<sub>0</sub> cancels exactly. Matched a 4,000-cell exact simulation to 8.5e−5; re-derived independently by the v4 reviewer.</p></div>
+</div>
+<div class="res"><h4><span class="tag t-p">Proven</span> <span class="tag t-c">Checked</span> The pre-onset share, and the hard limit</h4>
+<p>With exposure steady at x<sub>0</sub> until onset T days ago, the share of the steady-state x<sub>0</sub> contribution still present in a red-cell pool is <b>(1 − T/L)²</b>. Three days after an acute event, about 95%. At T ≥ L it is exactly zero, and x<sub>0</sub> is not identified at any precision. That is why long-standing type 2 diabetes must fail: onset 3 to 8 years before diagnosis is far beyond L ≈ 126 days.</p>
+</div>
+<div class="res"><h4><span class="tag t-p">Proven</span> <span class="tag t-c">Checked</span> Theorem M*-I: identification from increments</h4>
+<p>Integrating the derivative identity between draws:</p>
+<div class="eq">ΔH<sub>i</sub> = g[A<sub>i</sub> − x<sub>0</sub>B<sub>i</sub>]
+x<sub>0</sub> = (A<sub>1</sub>ΔH<sub>2</sub> − A<sub>2</sub>ΔH<sub>1</sub>)/(B<sub>1</sub>ΔH<sub>2</sub> − B<sub>2</sub>ΔH<sub>1</sub>)</div>
+<p>Neither g nor c<sub>0</sub> is needed. Identified only when A<sub>1</sub>/B<sub>1</sub> ≠ A<sub>2</sub>/B<sub>2</sub>, that is, when exposure changes between intervals. A wrong lifespan L biases x<sub>0</sub>: the elasticity is −0.64 in the two-increment case (L = 126 against a true 115 gave 4.71 instead of 5.0).</p>
+<p><b>Affine HbA1c calibration (v6 fix).</b> With HbA1c = α + βW, the intercept α cancels exactly in increments (sympy residual 0), and β, L enter through one nuisance κ = 2β/L. Two things do not cancel: an intercept drifting at rate δ (residual exactly δ·Δt; 0.005 %-points per day shifts x<sub>0</sub> by about 9.5%), and a sensor bias, which passes into x<sub>0</sub> in full. A 200,000-cell simulation matched the kernel to 5.5e−4.</p>
+</div>
+<div class="res"><h4><span class="tag t-c">Checked</span> Theorem A: two sources in serial PSA</h4>
+<p>PSA(t) = B<sub>0</sub>e<sup>bt</sup> + Ce<sup>kt</sup>. With four or more values, k ≠ b and C &gt; 0, (B<sub>0</sub>, b, C, k) is locally identified (Jacobian rank 4 of 4; rank 2 when k = b). Identified, but badly conditioned: condition number 4444 at a typical point. See the information bounds below.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="acute"><div class="wrap">
+<h2>Acute kidney injury: what one and two markers identify</h2>
+<p>Model dC/dt = (G − K(t)C)/V, steady state before onset, one step fall at t<sub>0</sub>. (THEOREMS.md, REVIEW.md part A, REVIEW_v3.md.)</p>
+<div class="cols">
+<div class="res"><h4><span class="tag t-p">Proven</span> One marker</h4>
+<p>Onset known, three or more post-onset draws: C<sub>0</sub> is identified without G or V; the reviewer showed a step change in generation at onset is also absorbed. Onset unknown: not identified (Jacobian rank 1 of 2). With an onset error δ the error is asymmetric: (1/f − 1)(1 − e<sup>−fk<sub>0</sub>δ</sup>) when the guess is late, (1/f − 1)(e<sup>fk<sub>0</sub>|δ|</sup> − 1), growing exponentially, when early.</p></div>
+<div class="res"><h4><span class="tag t-p">Proven</span> <span class="tag t-c">Checked</span> Two markers (creatinine and cystatin C)</h4>
+<div class="eq">τ = ln(r<sub>c</sub>/r<sub>y</sub>)/(k<sub>y</sub> − k<sub>c</sub>),  ρ = 1/(1 − r<sub>c</sub>e<sup>k<sub>c</sub>τ</sup>),  C<sub>c0</sub> = a<sub>c</sub>/ρ</div>
+<p>Determinant (k<sub>c</sub> − k<sub>y</sub>)(ρ − 1)e<sup>−(k<sub>c</sub>+k<sub>y</sub>)τ</sup>/ρ³, non-zero exactly when k<sub>c</sub> ≠ k<sub>y</sub> and ρ ≠ 1. Round-trips to 6.7e−13; noise-free recovery 2.5e−14. Needs five conditions: steady state before onset, one step, constant generation of both markers, a shared fold change, different relaxation rates. An unknown non-renal cystatin clearance breaks it (rank 2 of 3) unless <b>both</b> the volume ratio and the creatinine secretion fraction are supplied. REPORT.md dropped the second condition; THEOREMS.md and the v3 reviewer state both.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="bounds"><div class="wrap">
+<h2>Information bounds decide where identification is useless</h2>
+<p>Identification says the target is a function of the data. The Cramér-Rao bound says how precisely any unbiased estimator can get it. In every Route 1 failure the cause turned out to be information, not identification.</p>
+<div class="cols">
+<div class="res"><h4><span class="tag t-c">Checked</span> AKI dual marker (SD of log C<sub>0</sub>, schedule F)</h4>
+<div class="scroll"><table>
+<thead><tr><th>Fall f</th><th>τ = 4 h</th><th>12 h</th><th>24 h</th></tr></thead>
+<tbody>
+<tr><td>0.5</td><td class="n">0.24</td><td class="n">2.91</td><td class="n">56.3</td></tr>
+<tr><td>0.33</td><td class="n">0.19</td><td class="n">1.41</td><td class="n">12.6</td></tr>
+<tr><td>0.1</td><td class="n ok">0.13</td><td class="n">0.57</td><td class="n">2.31</td></tr>
+</tbody></table></div>
+<p class="note">Below Kreg's 0.15 in one cell only. All 27 cells reproduced by the reviewer to 3.4e−8.</p></div>
+<div class="res"><h4><span class="tag t-c">Checked</span> Prostate, seven annual PSA values</h4>
+<div class="scroll"><table>
+<thead><tr><th>Doubling time</th><th>SD of log B<sub>0</sub></th></tr></thead>
+<tbody>
+<tr><td>1.5 years</td><td class="n">2.05</td></tr>
+<tr><td>4 years</td><td class="n">42.0</td></tr>
+<tr><td>10 years</td><td class="n">1126</td></tr>
+</tbody></table></div>
+<p class="note">Confirmed by two independent agents. Fifteen values or half the noise still leave SD 2.75 and 21.0, far above Kreg's 0.29.</p></div>
+</div>
+<div class="res"><h4><span class="tag t-c">Checked</span> HbA1c, closed form for x<sub>0</sub> (Frisch-Waugh)</h4>
+<div class="eq">Var(x<sub>0</sub>) = 1 / (β²‖M<sub>1,W</sub>S/σ‖²)</div>
+<p>x<sub>0</sub> is informed only by the part of the pre-onset share S that is not affine in the observed W. If post-onset glucose is flat, nothing is identified. Validated against v5: the bound predicted median error 0.044 and 62.6% closer; v5 observed 0.047 and 59.1%. In v6 it predicted H4's 13.7% exactly.</p>
+<p><b>Assay needed for Route 1 to beat Kreg</b> (bound, L known; roughly half these CVs with L estimated): 0.17% (six draws over 14 days) to 0.46% (every 2 days to day 28) on the fair glucose path. Current between-run CV is 1.1% (Jaisson 2018). The rise size barely matters: CV* runs 0.161% at a 1.1-fold rise to 0.145% at 3-fold.</p>
+</div>
+<div class="res"><h4><span class="tag t-e">Exploratory</span> Efficient information with nuisance parameters profiled out (IDEAS_v6 §2)</h4>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Disease and data</th><th>Best possible SD, strict Claim A</th><th>Kreg spread</th></tr></thead>
+<tbody>
+<tr><td>Steroid hyperglycaemia, HbA1c alone</td><td class="n">0.50</td><td class="n">about 0.10</td></tr>
+<tr><td>Steroid, glycated albumin alone</td><td class="n">0.27</td><td class="n">about 0.10</td></tr>
+<tr><td>Steroid, both markers</td><td class="n">0.24</td><td class="n">about 0.10</td></tr>
+<tr><td>AKI, creatinine + cystatin C</td><td class="n">2.89 (median)</td><td class="n">0.15</td></tr>
+<tr><td>Type 2 diabetes after years</td><td class="n">zero information</td><td></td></tr>
+</tbody></table></div>
+<p>With the person's HbA1c intercept and gain known, one HbA1c would pin log x<sub>0</sub> to SD 0.017. The obstacle is per-person calibration of the glycation assay, not missing memory. 1,5-anhydroglucitol carries provably zero information on normal glucose.</p>
+<p>The van Trees bound, E(θ̂ − θ)² ≥ 1/(E I<sub>eff</sub> + 1/σ<sub>K</sub>²), caps any combination of the person's data with the population prior. In AKI the ceiling is 0.144 against 0.150, so no hybrid could gain more than about 4%. That explains the failed v3 hybrid (C5).</p>
+<p>For independent normal errors, share closer = (2/π)·arctan(σ<sub>K</sub>/σ<sub>R</sub>) (0.443 by formula, 0.442 by simulation). The share rule therefore adds little beyond the ratio rule.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="fails"><div class="wrap">
+<h2>What fails, and why</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Failure</th><th>Mechanism</th><th>Tag</th></tr></thead>
+<tbody id="failrows"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="prereg"><div class="wrap">
+<h2>Pre-registered outcomes</h2>
+<p>Win rule frozen in v3: median error ratio below 1, Holm-adjusted one-sided Wilcoxon p below 0.05, and the lower 95% bootstrap bound of the share closer than Kreg above 50% (replicate-clustered from v6). With 10 replicates p = 0.005 is the smallest possible value; it shows stability across seeds, not evidence about patients. Predictions were informed by the maths and exploration, so they were not blind.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Round</th><th>Claim</th><th>Route vs Kreg</th><th>Ratio</th><th>Share closer</th><th>Verdict</th></tr></thead>
+<tbody id="pre"></tbody>
+</table></div>
+<p class="note">v6: 24 of 26 pre-registered predictions held. v5's F2 to F4 fell or weakened after review: F4 depended on a leaky sensor start and a proportional calibration (ties 0.067 vs 0.068 under ADAG); F2 used an unobservable oracle label; F3 did not replicate. v5's F5 failure was fixed by construction and is a consistency check, not a test.</p>
+<details><summary>The v5 cross-disease figure, as published (partly superseded)</summary>
+<p class="note">Points marked ∗ † ‡ § carry the reviewer caveats listed in REPORT_v5.md. The v6 re-test replaced the diabetes Route 1 and prostate points; the dot plot at the top shows the current standing.</p>
+<img src="fig_v5.png" alt="v5 dot plot of route error ratios by disease, acute kidney injury, diabetes and prostate cancer" width="2749" height="1745" loading="lazy">
+</details>
+</div></section>
+
+<section class="band alt" id="claims"><div class="wrap">
+<h2>Where the central claim stands</h2>
+<div class="cols">
+<div class="res"><h4><span class="tag t-s">Simulation</span> <span class="tag t-e">Exploratory</span> Strict Claim A: not achievable today</h4>
+<p>The person's own post-onset data alone, beating the population reference. No run in v3 to v6 shows it robustly with any existing assay. The v6 Fisher-information analysis makes this an information statement rather than one failed simulation, but that analysis is exploratory. It would need per-person calibration of the memory marker, or a short-memory glycated protein with no clinical assay (optimal decay λ* = ln(1 + Δ/T)/Δ; about a 3.6-day half-life at T = 1 day, Δ = 14 days).</p>
+<p>Skin autofluorescence (CLAIM_A_EXACT, corrected): a necessary condition, in the most favourable model only, is a device CV near 0.01. Today's is about 0.052 after the reviewer corrected the ICC, so the device fails.</p></div>
+<div class="res"><h4><span class="tag t-e">Exploratory</span> Claim A*: fragile</h4>
+<p>Own data plus population laws for nuisance gains only. Steroid 0.692 (60.6% closer), but ties at a 5% sensor bias and at a 10% rise in albumin turnover, which is the expected biology of glucocorticoids.</p>
+<p><b>The fold-change trap.</b> Any law for the disease effect relative to the target is a disguised population prior on the target. The prostate two-source fit "won" only through such a prior (without it: 0.950, a tie).</p></div>
+<div class="res"><h4><span class="tag t-e">Exploratory</span> Claim B: the proposed reframing</h4>
+<p>The person's data update the population reference, and the van Trees bound states in advance how much. Posterior with Kreg as prior: steroid 0.539 (73.3% closer), prostate 0.735, AKI 0.955 (at its ceiling). Kelley shrinkage of an old PSA toward Kreg: 0.667 against 0.814 for the old PSA alone. Specifications P1 to P5 in IDEAS_v6.md are ready to freeze; none is frozen yet.</p></div>
+<div class="res"><h4><span class="tag t-s">Simulation</span> Routes 2 and 3 do beat the population, under conditions</h4>
+<p>Route 3 when the record predates onset and within-person variation is below between-person variation (AKI 0.43, steroid 0.62; ties in prostate; loses in type 2 diabetes, where old records are contaminated). Route 2 with a cohort labelled with an observable target from the same population (AKI 0.89, steroid 0.64, prostate 0.83 narrowly). With a mismatched cohort the AKI gain disappeared (0.99) or reversed (1.12).</p></div>
+</div>
+</div></section>
+
+<section class="band" id="krisps"><div class="wrap">
+<h2>How this maths links to the Krisps monitoring layer</h2>
+<p><span class="tag t-v">Provisional</span> Source: RSR_NOVELTY.md (identical to RSR_NOVELTY 2.md). Framing decided by the project owner on 11 December 2026: both layers, linked. The bridging definition is not approved and must not be implemented until it is recorded in RESEARCH_DECISIONS.md.</p>
+<div class="cols">
+<div>
+<h3>Layer 1, the estimator</h3>
+<p>RSR returns a calibrated set S<sub>t</sub> for the no-change reference m<sub>0</sub>, with P(m<sub>0</sub> ∈ S<sub>t</sub>) ≥ 1 − α under the route's premises. Everything above is this layer.</p>
+<h3>Layer 2, the monitoring decisions</h3>
+<ul>
+<li><b>C1 Reference validity.</b> A declared operational reference r<sub>t</sub> is valid if r<sub>t</sub> ∈ S<sub>t</sub>, invalid if not, undecidable (⊥) if S<sub>t</sub> is unbounded, empty, or a premise fails.</li>
+<li><b>C2 Controlled evolution.</b> An update r<sub>t</sub> → r<sub>t+1</sub> is admissible only if r<sub>t+1</sub> ∈ S<sub>t+1</sub> and the implied alteration is within its calibrated Δ bound. This is the "resistance to degradation normalisation" property.</li>
+<li><b>C3 Capability continuity.</b> For a declared functional C, the gap G = C(m<sub>a</sub>) − C(m<sub>0</sub>) gets an interval from S<sub>t</sub>; continuity, certified degradation, or undetermined.</li>
+</ul>
+</div>
+<div>
+<h3>Definition B, the bridge</h3>
+<div class="eq">Valid(r<sub>t</sub>) = 1 if r<sub>t</sub> ∈ S<sub>t</sub>, 0 if not, ⊥ if S<sub>t</sub> is unbounded or empty or P<sub>R</sub> is rejected
+Admissible = Valid(r<sub>t+1</sub>) = 1 and alteration within bound
+Continuity<sub>τ</sub> = 1 if inf G &gt; −τ, 0 if sup G &lt; −τ, else ⊥</div>
+<p>Each verdict inherits S<sub>t</sub>'s miscoverage α; joint verdicts add their α by the union bound (the same calculus as Proposition 6). For the ellipsoid of Proposition 3 and linear C(m) = wᵀm, sup/inf C = wᵀc ± R√(wᵀH<sup>−1</sup>w), so C3 is exactly computable there. For the offset-aware set only bounds exist today.</p>
+</div>
+</div>
+<div class="res"><h4>What the simulations imply for the monitoring layer (my reading)</h4>
+<p>Definition B's verdicts are only as useful as S<sub>t</sub> is narrow. The bounds above say S<sub>t</sub> is wide whenever the information comes only from post-change data; the paper's ξ ≥ 1 threshold gives an unbounded set and therefore ⊥. In the simulations the narrow sets came from outside information: an old record (Route 3 channels) or a matched cohort (Route 2). So the monitoring analogue should expect to need a pre-change snapshot or a reference fleet, and should report ⊥ honestly otherwise. This is an interpretation, not a tested result.</p>
+<p><b>Open before approval:</b> C2 can fail by accumulated drift through steps that are each within bounds, so it needs a proof or a per-window budget; who declares C and its weights; when m<sub>a</sub> has settled enough to evaluate. The equation provenance table proposes approving the source rows first (equilibria, master identity, norm-class set, ellipsoid, Route 2 set, Route 3 channels); the offset-aware joint set and Definition B need explicit approval; benchmark generator constants are undocumented and must be documented before results are cited.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="limits"><div class="wrap">
+<h2>Limits</h2>
+<ul>
+<li>All results are simulation. Real-data sites (physionet.org, wwwn.cdc.gov) were refused by the network proxy in every round.</li>
+<li>Several parameters come from abstracts only: Pottel 2008, Carobene 2017 and 2018, Sjöström 2005, Zhai 2016, Carvounis 2002, Choo 2004, Urrechaga 2017, Weykamp 2011, among others. Person-level spreads (urea 0.25, gain CVs, glucose rise shapes, the 6% within-person glucose CV) are assumptions.</li>
+<li>Proofs of Propositions 1 to 8 are in the paper's Appendix B and have not had an external referee. Theorem M* and the dual-marker identity were re-derived by independent review agents, not by a human mathematician.</li>
+<li>The AKI rounds (v3, v4) used different simulators from v5 and v6, so the cross-disease picture is not one pre-registered family.</li>
+<li>Route 3 in AKI was "one old value", not "old record plus laws": the drift law in THEOREMS.md was never applied.</li>
+<li>The paper's benchmark has three logged deviations (no OSF registration, two deleted smoke-test files, a crash counted as the adapted state).</li>
+</ul>
+<footer><p>Compiled from: RSR_1_Existing_Format.docx; THEOREMS.md, THEOREMS_v4.md, THEOREMS_v5.md, THEOREMS_v6_fix.md; CLAIM_A_EXACT.md (corrected version); REPORT.md, REPORT_v4.md to REPORT_v6.md; REVIEW.md, REVIEW_v3.md to REVIEW_v5.md; PREREG_v3.md to PREREG_v5.md, PREREG_v6_fix.md; IDEAS_v6.md; RSR_NOVELTY.md. No equation here is new; where a document disagrees with its own review, the review's correction is used and noted.</p></footer>
+</div></section>
+
+<script>
+{
+const lo=Math.log(0.3),hi=Math.log(10);
+const pos=v=>((Math.log(v)-lo)/(hi-lo)*100).toFixed(2);
+const P=[
+['Acute kidney injury',[
+['R1 creatinine + cystatin C',6.68,'f'],
+['R1 carbamylated Hb, 0.5% CV (no such assay)',0.56,'h'],
+['R1 carbamylated Hb, 11% CV',6.10,'f'],
+['R2 matched cohort',0.89,'h'],
+['R3 one old value',0.43,'h']]],
+['Steroid hyperglycaemia (v6)',[
+['R1 serial HbA1c, 1.1% CV',4.07,'f'],
+['R2 cohort',0.64,'h'],
+['R3 one old glucose',0.62,'h']]],
+['Type 2 diabetes (v5)',[
+['R1 serial HbA1c (by construction)',8.09,'f'],
+['R2 cohort',0.85,'d'],
+['R3 one old glucose',0.94,'f']]],
+['Prostate cancer (v6)',[
+['R1 two-source PSA fit',2.22,'f'],
+['R2 cohort, observable label',0.83,'h'],
+['R3 one old PSA',0.88,'f']]]];
+const one=pos(1);
+document.getElementById('rows').innerHTML=P.map(([g,rs])=>`<div class="grp">${g}</div>`+rs.map(([l,v,k])=>{const c=k==='h'?'':k;const left=v>4?' l':'';return `<div class="row"><div class="lab">${l}</div><div class="trk"><span class="one" style="left:${one}%"></span><span class="dot ${c}" style="left:${pos(v)}%"></span><span class="val ${c}${left}" style="left:${pos(v)}%">${v.toFixed(2)}</span></div></div>`}).join('')).join('');
+document.getElementById('ticks').innerHTML=[0.3,0.5,1,2,5,10].map(t=>`<i style="left:${pos(t)}%">${t}</i>`).join('');
+
+const F=[
+['One post-onset visit','Proposition 1(d): every nearby m is the reference of some admissible alteration.','Proven'],
+['Fitted dynamics (Route 1, paper benchmark)','Estimation error in A′ was 5 to 11 times σ<sub>min</sub>; the norm bound became uninformative.','Simulation'],
+['AKI dual marker, onset unknown (C1: 6.68)','Both transients decay before most patients present; the bound beats Kreg only at τ = 4 h with a 90% fall.','Checked + Simulation'],
+['v3 hybrid of dual marker and Kreg (C5: 1.14)','Van Trees ceiling about 4%, and Jacobian variances overconfident (20.5% with |z| &gt; 2 against 4.6%).','Simulation + Exploratory'],
+['Carbamylated Hb at realistic CV (D2 to D4)','Needs about 0.5% within-run CV; also breaks with transfusion (0.280), gain drift (0.555), new red cells (0.619), no recovery (0.439).','Simulation'],
+['Serial HbA1c, steroid (H4: 4.07)','Affine calibration shrinks the signal; between-run CV 1.1% is about six times the 0.17% needed.','Checked + Simulation'],
+['Serial HbA1c, type 2 diabetes','Onset years before diagnosis; pre-onset share (1 − T/L)² is zero. No deconvolution recovers it.','Proven'],
+['Two-source PSA (H1: 2.22)','Identified but SD of log B<sub>0</sub> is 42 at a 4-year doubling time.','Checked + Simulation'],
+['Old record in slow disease (prostate, type 2)','The record already contains the disease, so Route 3 is biased toward the diseased value.','Simulation'],
+['Cohort labelled from cancer-free men (prostate)','Not exchangeable with men who have cancer; ratio 4.10.','Simulation'],
+['Skin autofluorescence, one visit','Non-glycaemic spread between people (0.127) exceeds the healthy glucose spread to resolve (0.102).','Exploratory'],
+['Leaky simulators (v5)','Sensor started before the rise, and treated glucose returned to x<sub>0</sub>; a late sensor average read the answer (0.273).','Exploratory, fixed in v6']];
+const tg=t=>t.split(/ \+ |, /)[0];
+const cls={Proven:'t-p',Checked:'t-c',Simulation:'t-s',Exploratory:'t-e'};
+document.getElementById('failrows').innerHTML=F.map(([a,b,t])=>`<tr><td><b>${a}</b></td><td>${b}</td><td><span class="tag ${cls[tg(t)]||'t-e'}">${t}</span></td></tr>`).join('');
+
+const R=[
+['v3 AKI','C1 R1 dual marker, onset unknown','0.690 vs 0.101','6.68','13% [12, 14]',0],
+['v3 AKI','C2 same, onset ≤ 6 h','0.101 vs 0.101','1.01','48% [44, 52]',0],
+['v3 AKI','C3 R2 cohort regression','0.090 vs 0.101','0.89','57% [56, 59]',1],
+['v3 AKI','C4 R3 one old value','0.045 vs 0.101','0.43','73% [72, 74]',1],
+['v3 AKI','C5 dual marker + Kreg','0.116 vs 0.101','1.14','47% [46, 49]',0],
+['v4 AKI urea','D1 CarbHb at 0.5% CV','0.096 vs 0.169','0.56','65% [64, 67]',1],
+['v4 AKI urea','D2 at 1% CV','0.191 vs 0.165','1.12','47% [45, 48]',0],
+['v4 AKI urea','D3 at 3% CV','0.537 vs 0.163','3.21','18% [17, 20]',0],
+['v4 AKI urea','D4 at 11% CV','0.987 vs 0.161','6.10','6% [5, 6]',0],
+['v6 prostate','H1 R1 two-source PSA','0.635 vs 0.296','2.22','28.5% [27.7, 29.3]',0],
+['v6 prostate','H2 R2 observable label','0.251 vs 0.296','0.83','52.9% [51.9, 53.9]',1],
+['v6 prostate','H3 R3 one old PSA','0.260 vs 0.296','0.88','51.0% [50.0, 52.1]',0],
+['v6 steroid','H4 R1 HbA1c, 1.1% CV','0.272 vs 0.066','4.07','13.7% [13.0, 14.4]',0],
+['v6 steroid','H5 R2 cohort','0.043 vs 0.066','0.64','66.5% [65.4, 67.7]',1],
+['v6 steroid','H6 R3 old glucose','0.042 vs 0.066','0.62','64.7% [63.7, 65.8]',1]];
+document.getElementById('pre').innerHTML=R.map(([a,b,c,d,e,h])=>`<tr><td>${a}</td><td>${b}</td><td class="n">${c}</td><td class="n">${d}</td><td class="n">${e}</td><td class="${h?'ok':'no'}">${h?'Held':'Failed'}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

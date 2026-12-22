@@ -1,0 +1,80 @@
+"""Study 3 (H1): false alarms on a fixed GPT-4o snapshot. Real OSF data only."""
+import glob, json, re
+from pathlib import Path
+import numpy as np, pandas as pd, ruptures as rpt
+from river import drift
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "data" / "osf" / "out" / "output"
+ALPHA = 0.10
+
+
+def score(ans, correct="D", options=("A", "B", "C", "D")):  # authors' rule
+    sel = [s.strip() for s in str(ans).split(",") if s.strip()]
+    if not sel or any(s not in options for s in sel):
+        return 0.0
+    return (float(correct in sel) + sum(o not in sel for o in options if o != correct)) / len(options)
+
+
+rows = []
+for f in glob.glob(str(OUT / "*.json")):
+    name = Path(f).name
+    m = re.match(r"(\d{4})_(\d{2})_(\d{2})_(\d{2})_(\d{2})_(\d{2})_", name)
+    ts = pd.Timestamp(*map(int, m.groups()))
+    try:
+        ans = json.load(open(f)).get("antwortoption", "")
+    except Exception:
+        ans = ""
+    rows.append((ts, score(ans)))
+df = pd.DataFrame(rows, columns=["ts", "score"]).sort_values("ts")
+tp = df.groupby("ts").score.mean()
+day = df.groupby(df.ts.dt.floor("D")).score.mean()
+ref_days = day.index[:14]
+ref_end = ref_days[-1] + pd.Timedelta(days=1)
+mon_day = day[day.index >= ref_end]
+tp_ref, tp_mon = tp[tp.index < ref_end], tp[tp.index >= ref_end]
+ndays = len(mon_day)
+res = {}
+
+
+def conformal_interval(x, alpha):
+    c = np.median(x); s = np.abs(x - c)
+    k = int(np.ceil((len(s) + 1) * (1 - alpha)))
+    q = np.inf if k > len(s) else np.sort(s)[k - 1]
+    return c - q, c + q
+
+
+lo, hi = conformal_interval(day[ref_days].to_numpy(), ALPHA)
+flag = (mon_day < lo) | (mon_day > hi)
+res["krisps_validity_daily"] = dict(alarm_days=int(flag.sum()), alarm_rate_per_day=float(flag.mean()))
+
+mu, sd = day[ref_days].mean(), day[ref_days].std(ddof=1)
+flag = (mon_day - mu).abs() > 3 * sd
+res["shewhart_3sigma_daily_matched"] = dict(alarm_days=int(flag.sum()), alarm_rate_per_day=float(flag.mean()))
+
+mu, sd = tp_ref.mean(), tp_ref.std(ddof=1)
+flag = (tp_mon - mu).abs() > 3 * sd
+fd = flag.groupby(tp_mon.index.floor("D")).any()
+res["shewhart_3sigma_per_timepoint"] = dict(alarm_days=int(fd.sum()), alarm_rate_per_day=float(fd.mean()))
+
+
+def run_stream(values, index, detector_fn):
+    det = detector_fn(); days = set()
+    for t, v in zip(index, values):
+        det.update(v)
+        if det.drift_detected:
+            days.add(t.floor("D"))
+    return days
+
+
+z = (tp - tp_ref.mean()) / tp_ref.std(ddof=1)
+# CUSUM two-sided, k=0.5, h=5, restart after alarm
+sp = sn = 0.0; cdays = set()
+for t, v in zip(z.index, z.to_numpy()):
+    sp = max(0, sp + v - 0.5); sn = max(0, sn - v - 0.5)
+    if t >= ref_end and (sp > 5 or sn > 5):
+        cdays.add(t.floor("D")); sp = sn = 0.0
+    elif t < ref_end and (sp > 5 or sn > 5):
+        sp = sn = 0.0
+res["cusum_k0.5_h5"] = dict(alarm_days=len(cdays), alarm_rate_per_day=len(cdays) / ndays)
+for name, fn in [("page_hinkley_default", drift.PageHinkley), ("adwin_default", drift.ADWIN)]:

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krisps revamp plan</title>
+<meta name="claude:search" content="A plan for cleaning up a Python research repository and turning it into a standard package. It has a cleanup audit of what to keep, move, delete or fix, a target repository layout, an ordered and reversible migration guide, a reproducibility guide for the paper, and copyable template files such as pyproject.toml, GitHub Actions workflows, CITATION.cff and contributing guides. Laid out like a timetable in black, white and signal red.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#f2f2f2,#1b1b1b);--red:#e4002b;--redink:light-dark(#c00025,#ff4d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,h4,h5{font-stretch:112%;font-weight:800;line-height:1.05;margin:1.6em 0 .5em}
+h1{font-size:clamp(38px,6vw,56px);margin:0 0 18px}
+.sh{font-size:clamp(32px,4.5vw,48px);margin:0 0 24px;padding-top:14px;border-top:6px solid var(--line)}
+h3{font-size:24px}h4{font-size:19px}
+p,li{max-width:72ch}
+a{color:var(--redink)}
+code{font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start;border-top:14px solid var(--line)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:19px;line-height:1.45;max-width:46ch}
+.now{border:3px solid var(--red);padding:14px 16px;margin:22px 0;max-width:52ch}
+.now b{color:var(--redink)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--line);margin-top:22px}
+.fig{padding:12px 12px 12px 0;border-bottom:1px solid var(--grey)}
+.fig .n{font-stretch:112%;font-weight:800;font-size:clamp(34px,4.5vw,46px);line-height:1}
+.fig .n.r{color:var(--redink)}
+.fig .l{font-size:14px;color:var(--grey);line-height:1.35;margin-top:4px}
+.tt{list-style:none;margin:0;padding:0;border-top:6px solid var(--line)}
+.tt li{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--grey);max-width:none}
+.tt .k{font-stretch:125%;font-weight:800;font-size:clamp(28px,3.4vw,38px);line-height:1}
+.tt .t{font-weight:700}
+.tt .d{display:block;font-weight:400;color:var(--grey);font-size:14.5px}
+.pill{font-size:13px;font-weight:700;padding:3px 8px;border:2px solid var(--line);white-space:nowrap}
+.pill.x{background:var(--red);border-color:var(--red);color:#fff}
+.ttcap{font-size:14px;color:var(--grey);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 22px}
+th{text-align:left;font-weight:800;border-bottom:3px solid var(--line);padding:8px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--grey);padding:8px 10px 8px 0;vertical-align:top}
+blockquote{margin:16px 0;padding:10px 16px;border-left:6px solid var(--red);font-weight:600;max-width:70ch}
+.code{position:relative;margin:12px 0 20px}
+.code pre{background:var(--soft);padding:16px;margin:0;font-size:13.5px;line-height:1.5;border-top:3px solid var(--line)}
+.copy{position:absolute;top:8px;right:8px;font:700 14px Archivo,sans-serif;min-height:36px;padding:0 12px;background:var(--bg);color:var(--ink);border:2px solid var(--line);cursor:pointer}
+.copy:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+li.task{list-style:"☐  "}
+.doc + .doc{padding-top:0}
+.tpl{background:var(--soft)}
+.tpl .code pre{background:var(--bg)}
+label{font-weight:700;display:block;margin-bottom:6px}
+select{font:16px Archivo,sans-serif;min-height:44px;padding:0 10px;width:min(100%,520px);background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+footer{border-top:6px solid var(--line);font-size:14px;color:var(--grey)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--grey)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}.tt li{grid-template-columns:2.4rem minmax(0,1fr)}.tt .pill{grid-column:2;justify-self:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Sections">
+<a href="#top">Overview</a><a href="#audit">Audit</a><a href="#structure">Structure</a><a href="#migration">Migration</a><a href="#repro">Reproducibility</a><a href="#templates">Templates</a>
+</nav>
+
+<header class="band" id="top">
+<div class="wrap hero">
+<div>
+<h1>Krisps revamp plan</h1>
+<p class="lead">The RSR core is sound and depends on numpy alone. Around it sits a research workspace. Ten steps, each one pull request you can revert, turn it into a pip-installable library with locked studies, CI and a citable DOI.</p>
+<div class="now"><b>Do first:</b> the real-data studies and 91 MB of downloaded data exist only in a temporary scratch folder that a reboot can clear. Step 0 copies them somewhere durable.</div>
+<div class="figs">
+<div class="fig"><div class="n">19</div><div class="l">tests pass in 17 s on the current branch</div></div>
+<div class="fig"><div class="n r">0</div><div class="l">tests that call an <code>rsr.py</code> route function directly</div></div>
+<div class="fig"><div class="n">1</div><div class="l">runtime dependency the core really needs (numpy); install pulls 5</div></div>
+<div class="fig"><div class="n r">4 of 5</div><div class="l">earlier review issues still open; numpy in <code>.venv</code> is fixed</div></div>
+</div>
+</div>
+<div>
+<ol class="tt" aria-label="Migration steps">
+<li><span class="k">0</span><span class="t">Save the study evidence<span class="d">Copy scratch studies and data out of /tmp</span></span><span class="pill">reversible</span></li>
+<li><span class="k">1</span><span class="t">Settle open branches<span class="d">Drop AGENTS.md placeholder, merge PR #1, rebase monitoring</span></span><span class="pill">reversible</span></li>
+<li><span class="k">2</span><span class="t">Record decided maths<span class="d">D9 to D11, equation register, source docs</span></span><span class="pill">reversible</span></li>
+<li><span class="k">3</span><span class="t">Packaging and hygiene<span class="d">pyproject, licence, citation, uv.lock, gitignore</span></span><span class="pill">reversible</span></li>
+<li><span class="k">4</span><span class="t">Tests for rsr.py<span class="d">Known-truth and coverage tests before code moves</span></span><span class="pill">reversible</span></li>
+<li><span class="k">5</span><span class="t">Restructure the package<span class="d">sets, routes, monitoring; shim keeps old imports</span></span><span class="pill">reversible</span></li>
+<li><span class="k">6</span><span class="t">Studies as locked folders<span class="d">S1 to S4 with config, data provenance, manifests</span></span><span class="pill">reversible</span></li>
+<li><span class="k">7</span><span class="t">CI, docs site, templates<span class="d">Tests on 3.11–3.13, MkDocs, issue and PR forms</span></span><span class="pill">reversible</span></li>
+<li><span class="k">8</span><span class="t">GitHub settings<span class="d">Name, topics, protection; going public is one-way</span></span><span class="pill x">partly one-way</span></li>
+<li><span class="k">9</span><span class="t">First release<span class="d">PyPI trusted publishing and Zenodo DOI</span></span><span class="pill x">one-way</span></li>
+</ol>
+<p class="ttcap">Audit taken 2026-12-11 from branch codex/rsr-grounded-monitoring at 8ec7100. No files in the repository were changed.</p>
+</div>
+</div>
+</header>
+
+<section class="band doc" id="audit"><div class="wrap"><h2 class="sh">Cleanup audit</h2><p>Read-only audit of <code>medtechnelson/Krisps</code>, taken on 2026-12-11 from the local checkout on branch <code>codex/rsr-grounded-monitoring</code> (commit <code>8ec7100</code>), plus <code>main</code> (<code>cab5461</code>), <code>codex/readme-usage</code> (<code>02d1216</code>) and the GitHub settings. Nothing in the repository was changed.</p>
+<h3>Snapshot</h3>
+<div class="scroll"><table class=""><thead><tr><th>Item</th><th>State found</th></tr></thead><tbody><tr><td>Tracked files</td><td>32 (13 Python modules, 3 test files, 7 docs, 2 configs, packaging, decisions)</td></tr><tr><td>Code size</td><td>about 1,800 lines in <code>src/krisps</code>, 300 lines of tests</td></tr><tr><td>Tests</td><td>19 pass in about 17 s (<code>.venv</code>, Python 3.12.16)</td></tr><tr><td>Lint</td><td><code>ruff check src tests</code> passes on this branch</td></tr><tr><td><code>.venv</code></td><td>uv-managed, Python 3.12; numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy, matplotlib, pytest, ruff all present. <strong>The earlier "numpy missing" issue is fixed locally</strong>, but nothing pins these versions.</td></tr><tr><td>Branches</td><td><code>main</code>; <code>codex/readme-usage</code> (PR #1, open); <code>codex/rsr-grounded-monitoring</code> (current, no PR). Both feature branches carry the same ruff fixes to <code>cli.py</code>, <code>experiment.py</code>, <code>reporting.py</code>, <code>workload.py</code>.</td></tr><tr><td>Uncommitted</td><td><code>AGENTS.md</code> rewritten to a placeholder template; <code>CLAUDE.md</code> turned into a symlink to it; untracked <code>.codex/</code> hook folder; empty <code>.github/workflows/</code></td></tr><tr><td>GitHub</td><td>Private; no licence; no topics; description misspells the name ("Krips"); no workflows; no releases; branch protection unavailable (needs public repo or GitHub Pro)</td></tr><tr><td>PyPI</td><td>The name <code>krisps</code> is free (checked 2026-12-11).</td></tr><tr><td>Real-data studies</td><td>Live only in a temporary scratch folder of another session (<code>/private/tmp/.../43405801.../scratchpad</code>): study1, study23, upgrade1, 91 MB of downloaded data. <strong>A reboot can delete them.</strong></td></tr></tbody></table></div>
+<h3>Keep (core of the package)</h3>
+<div class="scroll"><table class=""><thead><tr><th>Path</th><th>Why</th></tr></thead><tbody><tr><td><code>src/krisps/rsr.py</code></td><td>The RSR estimator: Route-1 extrapolation, norm-bounded set, Route-2 centred and offset-aware sets, evidence channels, finite-sample quantile. Depends on numpy only. This is the library's heart.</td></tr><tr><td><code>src/krisps/monitoring.py</code></td><td>The monitoring layer (reference validity, update ledger, capability continuity). Depends on numpy and <code>rsr.py</code> only. It is labelled provisional under decision D8.</td></tr><tr><td><code>tests/test_rsr_monitoring.py</code></td><td>226 lines of known-truth tests for the monitoring layer.</td></tr><tr><td><code>RESEARCH_DECISIONS.md</code></td><td>The audit trail of decisions D1 to D8. It becomes <code>docs/decisions/</code> and keeps every row.</td></tr><tr><td><code>docs/RSR_SOURCE_AUDIT.md</code>, <code>docs/CANDIDATE_FORMALIZATION.md</code>, <code>docs/RSR_GROUNDED_MONITORING.md</code></td><td>The maths that the code traces back to. They move to <code>docs/theory/</code>.</td></tr><tr><td><code>pyproject.toml</code></td><td>Kept, but rewritten (see Fix).</td></tr></tbody></table></div>
+<h3>Move</h3>
+<div class="scroll"><table class=""><thead><tr><th>From</th><th>To</th><th>Why</th></tr></thead><tbody><tr><td><code>src/krisps/{baselines,domain,evaluation,experiment,interventions,system,workload,reporting}.py</code></td><td><code>src/krisps/sandbox/</code> (not part of the public API), or <code>studies/S0-generic-simulator/</code></td><td>Decision D7 already says this generic simulator is not RSR. Keeping it at the top of the package invites people to cite it as the method.</td></tr><tr><td><code>src/krisps/cli.py</code> (<code>krisps-monitor</code>)</td><td><code>studies/S0-generic-simulator/run.py</code>; the name <code>krisps</code> goes to the new real CLI</td><td>The entry point <code>krisps-monitor</code> runs the generic simulator, not the RSR monitor. The name misleads.</td></tr><tr><td><code>src/krisps/rsr_benchmark.py</code></td><td><code>studies/S1-route2-pilot/run.py</code> (library helpers it needs stay in <code>krisps</code>)</td><td>It is a study runner with frozen settings, not a library function.</td></tr><tr><td><code>configs/rsr_route2.yaml</code></td><td><code>studies/S1-route2-pilot/config.yaml</code></td><td>Config belongs beside the study it locks.</td></tr><tr><td><code>configs/initial.yaml</code></td><td><code>studies/S0-generic-simulator/config.yaml</code></td><td>Same.</td></tr><tr><td><code>results/route2_pilot/</code></td><td><code>studies/S1-route2-pilot/results/</code> (committed, 1.3 MB)</td><td><code>.gitignore</code> line 226 ignores <code>results/</code>, so the pilot that the README cites is <strong>not on GitHub</strong>.</td></tr><tr><td><code>docs/RESEARCH_MANUSCRIPT.md</code></td><td><code>paper/</code> (archive the Markdown draft once the LaTeX manuscript lands)</td><td>The other thread is writing the LaTeX version.</td></tr><tr><td><code>docs/MODEL.md</code></td><td><code>studies/S0-generic-simulator/MODEL.md</code></td><td>It documents the generic simulator only (its own header says so).</td></tr><tr><td><code>docs/EXPERIMENT_PLAN.md</code>, <code>docs/DELIVERABLE_GAP_REGISTER.md</code></td><td><code>docs/roadmap/</code></td><td>Planning, not reference docs.</td></tr><tr><td>Real-data study scripts and specs in the scratch folder (<code>study1/</code>, <code>study23/</code>, <code>upgrade1/</code>, <code>research/RSR_NOVELTY.md</code>, <code>HYPOTHESES.md</code>, specs)</td><td><code>studies/S2-openllm-pairs/</code>, <code>studies/S3-llmdrift/</code>, <code>studies/S4-gpt4o-timeseries/</code>, <code>docs/theory/</code></td><td>They are the paper's evidence and must be in version control. Do this first, after the other thread finishes.</td></tr></tbody></table></div>
+<h3>Delete (or never commit)</h3>
+<div class="scroll"><table class=""><thead><tr><th>Path</th><th>Why</th></tr></thead><tbody><tr><td><code>requirements.txt</code></td><td>Duplicates <code>pyproject.toml</code> and already drifts (it lists pytest as a runtime need). Replace with <code>uv.lock</code> for exact study environments.</td></tr><tr><td>Uncommitted <code>AGENTS.md</code> placeholder ("Replace these bullets with your real rules") and the <code>CLAUDE.md</code> symlink change</td><td>It deletes the real agent split and commands. Discard it, or replace it with real rules before committing.</td></tr><tr><td><code>.codex/</code> (untracked hook)</td><td>A prior review found two blockers: it posts raw model output to PRs with no human check, and it re-triggers itself on every stop because it writes into the tree. Do not commit. Add <code>.codex/</code> to <code>.gitignore</code> or fix the hook first.</td></tr><tr><td>Empty <code>.github/workflows/</code></td><td>Replaced by the real workflows in the target layout.</td></tr><tr><td>Local caches: <code>src/krisps.egg-info</code>, <code>.pytest_cache</code>, <code>.ruff_cache</code>, <code>__pycache__</code></td><td>Already ignored; safe to delete locally any time.</td></tr><tr><td>Most of the 230-line generic <code>.gitignore</code></td><td>Replace with a short project one (template provided) so the rules that matter are visible.</td></tr></tbody></table></div>
+<h3>Fix</h3>
+<div class="scroll"><table class=""><thead><tr><th>Area</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>Dependencies</td><td>The core (<code>rsr.py</code>, <code>monitoring.py</code>) needs only numpy, but install pulls pandas, scikit-learn, PyYAML and matplotlib.</td><td>Core deps: <code>numpy&gt;=1.26</code>. Extras: <code>[studies]</code> (pandas, scipy, scikit-learn, PyYAML, matplotlib), <code>[cli]</code>, <code>[dev]</code>.</td></tr><tr><td>Packaging metadata</td><td>No licence, authors, readme, classifiers, URLs; version duplicated in <code>pyproject.toml</code> and <code>__init__.py</code>; description still says "software-system transfer studies".</td><td>Use the template <code>pyproject.toml</code>: SPDX licence, single version source, honest description.</td></tr><tr><td>Test setup</td><td><code>pythonpath = ["src"]</code> lets tests pass without installing the package, hiding packaging bugs.</td><td>Remove it; CI installs the wheel and tests that.</td></tr><tr><td>Tests</td><td>No test calls any <code>rsr.py</code> function directly (<code>route1_extrapolate</code>, <code>route2_*</code>, <code>norm_bounded_reference_set</code>, <code>finite_sample_upper_quantile</code>, <code>alteration_scores</code>, evidence channels).</td><td>Add <code>tests/test_rsr.py</code> with known-truth identities and coverage checks; set a coverage floor in CI.</td></tr><tr><td>Constants</td><td>Tolerances <code>1e-10</code> and <code>1e-12</code> are repeated inline in <code>rsr.py</code> and <code>monitoring.py</code> with no stated meaning; the Route-2 pilot constants (scale 0.18, miscoverage 0.10, cohort sizes) live only in config.</td><td>One <code>krisps/_numerics.py</code> with named, documented tolerances; each study's constants live in its locked config and are listed in its README.</td></tr><tr><td>Equations</td><td>Monitoring layer and Definition B are provisional (D8); the static Route-2 form and the paired-item three-way test were approved in chat but are not in <code>RESEARCH_DECISIONS.md</code>.</td><td><code>docs/theory/EQUATION_REGISTER.md</code>: one row per equation with status (approved, provisional, rejected), decision ID, code location, tests. Code docstrings cite the equation ID.</td></tr><tr><td>Links</td><td><code>docs/DELIVERABLE_GAP_REGISTER.md</code> links to <code>../../Reference-State-Recovery/</code>, which breaks on GitHub.</td><td>Link the public repo <code>github.com/medtechnelson/reference-state-recovery</code> at a pinned commit or tag.</td></tr><tr><td>Source documents</td><td><code>PROTOCOL.md</code> and the original <code>.docx</code> are not in either repo or folder.</td><td>Ask the owner for them; commit under <code>docs/source/</code> with their licence, or cite them with a DOI.</td></tr><tr><td>Data licences</td><td>Open LLM Leaderboard contents and OSF PFYQ4 state no licence; LLMDrift is Apache-2.0; Epoch AI is CC BY 4.0.</td><td>Do not redistribute unlicensed data. Ship fetch scripts with pinned revisions and SHA-256 checksums; record licences in each study's <code>DATA.md</code>.</td></tr><tr><td>Branches</td><td>PR #1 and the current branch overlap on the ruff fixes and both edit <code>README.md</code>.</td><td>Merge PR #1 first, then rebase the monitoring branch on <code>main</code> (or close PR #1 and carry its README text over).</td></tr><tr><td>GitHub settings</td><td>Name typo, no licence, no topics; private blocks Zenodo and branch protection.</td><td>Fix description, add topics and licence; make public when ready to release (Zenodo only archives public repos).</td></tr><tr><td>Sibling repo</td><td><code>reference-state-recovery</code> is public but GitHub detects no licence, and the local copy has stray <code>build/</code> and <code>UNKNOWN.egg-info</code> (its packaging metadata fails to name the package).</td><td>Push its MIT <code>LICENSE</code>; fix its <code>pyproject.toml</code>; tag a release so Krisps can cite it.</td></tr></tbody></table></div>
+<h3>Known issues from the earlier review, with current status</h3>
+<div class="scroll"><table class=""><thead><tr><th>Issue</th><th>Status on 2026-12-11</th><th>Action</th></tr></thead><tbody><tr><td>No tests on <code>rsr.py</code></td><td><strong>Still open.</strong> The 19 tests import only <code>Ellipsoid</code>, <code>OffsetBoundedSet</code> and <code>RSRModelError</code> from it as fixtures.</td><td>Step 4 of the migration guide.</td></tr><tr><td>numpy missing from <code>.venv</code></td><td><strong>Fixed locally</strong> (numpy 2.5.5). Still unpinned, so it can break again.</td><td>Commit <code>uv.lock</code>; CI builds from it.</td></tr><tr><td><code>PROTOCOL.md</code> and the <code>.docx</code> not committed</td><td><strong>Still open.</strong> Not found anywhere in <code>Krisps</code>, <code>Reference-State-Recovery</code> or the parent folder.</td><td>Owner supplies them; commit or cite.</td></tr><tr><td>Undocumented constants</td><td><strong>Still open.</strong></td><td><code>_numerics.py</code> plus study configs.</td></tr><tr><td>Unapproved equations</td><td><strong>Partly resolved.</strong> Static Route-2 and the paired-item three-way verdict test were approved; Definition B and the monitoring layer have no recorded approval (D8 calls them provisional); robust EBCI average coverage was rejected. None of the new approvals are in <code>RESEARCH_DECISIONS.md</code> yet.</td><td>Record D9+ and build the equation register before release.</td></tr></tbody></table></div></div></section><section class="band doc" id="structure"><div class="wrap"><h2 class="sh">Target structure</h2><p>Goal: a standard research package others can adopt. Order of delivery: Python library first, then CLI, then CI plugins, with an HTTP API later.</p>
+<p>Three rules shape the layout:</p>
+<ol><li><strong>Maths is the authority.</strong> Every public function cites an equation ID in <code>docs/theory/EQUATION_REGISTER.md</code>, and only approved equations ship in the stable API. Provisional ones live under <code>krisps.experimental</code>.</li><li><strong>Library and studies are separate.</strong> <code>src/krisps</code> is small, typed, and depends on numpy only. Each study is a locked folder that pins its config, data provenance, environment and results.</li><li><strong>Nothing in the paper exists only on one laptop.</strong> Every number in the paper traces to a study folder, a commit and a Zenodo DOI.</li></ol>
+<h3>Repository tree</h3>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>Krisps/
+├── src/krisps/                    # the library (pip install krisps)
+│   ├── __init__.py                # public API re-exports; version from metadata
+│   ├── py.typed                   # ships type hints
+│   ├── _numerics.py               # named, documented tolerances (was inline 1e-10 / 1e-12)
+│   ├── errors.py                  # RSRModelError and friends
+│   ├── sets.py                    # Ellipsoid, OffsetBoundedSet, ConstrainedReferenceSet
+│   ├── routes/
+│   │   ├── route1.py              # route1_extrapolate
+│   │   ├── route2.py              # centred and offset-aware estimates and sets
+│   │   └── route3.py              # evidence channels
+│   ├── calibration.py             # finite_sample_upper_quantile, alteration_scores
+│   ├── monitoring/                # reference validity, update ledger, continuity
+│   │   ├── validity.py
+│   │   ├── evolution.py           # ReferenceEvolutionLedger
+│   │   └── continuity.py
+│   ├── verdicts.py                # three-way verdict test (once approved and recorded)
+│   ├── experimental/              # provisional equations, clearly flagged, no stability promise
+│   ├── io.py                      # load score tables / telemetry into arrays (later)
+│   └── cli/                       # stage 2: `krisps` command (optional extra)
+│       └── main.py
+├── tests/
+│   ├── unit/                      # one file per module, known-truth identities
+│   ├── property/                  # hypothesis tests: set membership, coverage, monotonicity
+│   ├── regression/                # frozen numbers from studies (small fixtures)
+│   └── conftest.py
+├── studies/                       # one locked folder per experiment in the paper
+│   ├── README.md                  # index: study ID → paper table/figure → DOI
+│   ├── S0-generic-simulator/      # archived exploratory scaffold (old cli/experiment code)
+│   ├── S1-route2-pilot/           # synthetic Route-2 mechanism pilot
+│   ├── S2-openllm-pairs/          # Open LLM Leaderboard base→fine-tune pairs
+│   ├── S3-llmdrift/               # GPT-3.5/4 March vs June 2023
+│   ├── S4-gpt4o-timeseries/       # OSF PFYQ4 repeated GPT-4o runs
+│   └── _template/                 # copy to start a new study
+│       ├── README.md              # question, hypotheses, how to run, expected outputs
+│       ├── HYPOTHESES.md          # pre-registered before results exist
+│       ├── config.yaml            # every constant, frozen; hash recorded in manifest
+│       ├── DATA.md                # source, URL, revision, licence, checksum, redistribution
+│       ├── fetch.py               # downloads raw data, verifies SHA-256
+│       ├── run.py                 # deterministic: config + data → results/
+│       ├── results/               # small outputs committed; large ones go to Zenodo
+│       └── manifest.json          # written by run.py: git SHA, config hash, data hashes, env
+├── docs/                          # MkDocs site (GitHub Pages)
+│   ├── index.md
+│   ├── getting-started.md
+│   ├── api/                       # mkdocstrings from docstrings
+│   ├── theory/
+│   │   ├── EQUATION_REGISTER.md   # ID, statement, assumptions, status, decision, code, tests
+│   │   ├── source-audit.md        # was docs/RSR_SOURCE_AUDIT.md
+│   │   ├── formalization.md       # was docs/CANDIDATE_FORMALIZATION.md
+│   │   ├── monitoring.md          # was docs/RSR_GROUNDED_MONITORING.md
+│   │   └── novelty.md             # RSR_NOVELTY.md once approved
+│   ├── decisions/                 # ADR-style, one file per decision (D1… from RESEARCH_DECISIONS.md)
+│   ├── reproducibility.md
+│   ├── roadmap/                   # experiment plan, gap register
+│   └── source/                    # PROTOCOL.md and the original .docx (or DOI links)
+├── paper/                         # LaTeX manuscript; figures built from studies/*/results
+│   ├── main.tex
+│   ├── figures/                   # generated, with a Makefile target per figure
+│   └── Makefile
+├── examples/
+│   ├── 01_reference_set.py        # build a Route-2 set from a cohort
+│   ├── 02_capability_verdict.py   # compare two model versions
+│   └── 03_update_ledger.py        # gated reference evolution
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml                 # lint, type-check, tests on 3.11–3.13 × Linux/macOS
+│   │   ├── docs.yml               # build MkDocs, deploy to Pages
+│   │   └── release.yml            # build, PyPI trusted publishing, GitHub release
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml
+│   │   ├── math_issue.yml         # &quot;an equation, proof or assumption is wrong&quot;
+│   │   └── config.yml
+│   ├── PULL_REQUEST_TEMPLATE.md   # asks for equation ID and test evidence
+│   ├── CODEOWNERS
+│   └── dependabot.yml
+├── pyproject.toml                 # hatchling; extras: studies, cli, docs, dev
+├── uv.lock                        # exact environment for studies and CI
+├── .pre-commit-config.yaml        # ruff, ruff-format, basic hygiene
+├── .gitignore                     # short, project-specific
+├── .zenodo.json                   # Zenodo metadata for release DOIs
+├── CITATION.cff                   # how to cite the software (and the paper, once out)
+├── LICENSE                        # code licence (recommend Apache-2.0 or MIT)
+├── CONTRIBUTING.md                # maths-first workflow, how to run tests, how to add a study
+├── CODE_OF_CONDUCT.md             # Contributor Covenant 2.1
+├── SECURITY.md                    # how to report a vulnerability privately
+├── CHANGELOG.md                   # Keep a Changelog + SemVer
+├── AGENTS.md                      # real rules for coding agents (CLAUDE.md symlinks here)
+└── README.md</code></pre></div>
+<h3>Public API (stage 1, library)</h3>
+<p>The stable surface is small on purpose. Anything not listed stays private (<code>_</code>-prefixed) or under <code>krisps.experimental</code>.</p>
+<div class="scroll"><table class=""><thead><tr><th>Import</th><th>Equation family</th><th>Status needed for stable</th></tr></thead><tbody><tr><td><code>krisps.Ellipsoid</code>, <code>krisps.OffsetBoundedSet</code></td><td>Set representations</td><td>Approved (source paper)</td></tr><tr><td><code>krisps.norm_bounded_reference_set</code></td><td>Norm-bounded alteration set</td><td>Approved (source paper, D6)</td></tr><tr><td><code>krisps.route1_extrapolate</code></td><td>Route 1, known basis</td><td>Approved (source paper)</td></tr><tr><td><code>krisps.route2_centered_set</code>, <code>krisps.route2_offset_aware_set</code></td><td>Route 2</td><td>Approved (source paper, D3)</td></tr><tr><td><code>krisps.finite_sample_upper_quantile</code></td><td>Split-conformal quantile</td><td>Standard result</td></tr><tr><td><code>krisps.monitoring.assess_reference_validity</code></td><td>Definition B validity</td><td><strong>Provisional (D8)</strong> → <code>experimental</code> until recorded</td></tr><tr><td><code>krisps.monitoring.ReferenceEvolutionLedger</code></td><td>Gated evolution, movement and miscoverage budget</td><td><strong>Provisional (D8)</strong></td></tr><tr><td><code>krisps.monitoring.assess_linear_capability_continuity</code></td><td>Capability continuity</td><td><strong>Provisional (D8)</strong></td></tr><tr><td><code>krisps.verdicts.three_way_verdict</code></td><td>One-sided UMP + TOST, paired items</td><td>Approved in chat 2026-12-11; record as a decision first</td></tr></tbody></table></div>
+<h3>Packaging choices</h3>
+<div class="scroll"><table class=""><thead><tr><th>Choice</th><th>Recommendation</th><th>Reason</th></tr></thead><tbody><tr><td>Build backend</td><td>hatchling</td><td>Simple <code>src/</code> layout, dynamic version, no <code>setup.py</code>.</td></tr><tr><td>Environment tool</td><td>uv (already used for <code>.venv</code>)</td><td>Fast, writes <code>uv.lock</code>, same tool on CI.</td></tr><tr><td>Python</td><td>3.11 to 3.13</td><td>Matches <code>requires-python &gt;=3.11</code>; 3.12 is the dev default.</td></tr><tr><td>Lint and format</td><td>ruff (lint + format)</td><td>Already in use.</td></tr><tr><td>Types</td><td>mypy <code>--strict</code> on <code>src/krisps</code></td><td>The maths API benefits from typed arrays (<code>numpy.typing</code>).</td></tr><tr><td>Tests</td><td>pytest, hypothesis, pytest-cov</td><td>Property tests suit set-membership and coverage claims.</td></tr><tr><td>Docs</td><td>MkDocs Material + mkdocstrings</td><td>Markdown docs you already write; API from docstrings.</td></tr><tr><td>Version</td><td>SemVer, <code>0.x</code> until the API and equations are approved</td><td>Signals that the maths may still change.</td></tr><tr><td>Licence</td><td>Apache-2.0 (patent grant) or MIT (matches the sibling repo)</td><td>Owner's choice; data keeps its own licences.</td></tr></tbody></table></div>
+<h3>Later stages</h3>
+<div class="scroll"><table class=""><thead><tr><th>Stage</th><th>What ships</th><th>Depends on</th></tr></thead><tbody><tr><td>2. CLI</td><td><code>krisps verdict --before a.csv --after b.csv --tau 2 --alpha 0.05</code> returns JSON and an exit code (0 continuous, 1 degraded, 2 undecided). <code>krisps study run S3</code>.</td><td>Stable library API, <code>io.py</code> input schema</td></tr><tr><td>3. CI plugins</td><td>A GitHub Action (<code>medtechnelson/krisps-action</code>) and a pytest plugin that fail a build when a new model version is a decided regression against its reference.</td><td>CLI exit codes and JSON schema frozen</td></tr><tr><td>4. API</td><td>Small FastAPI service wrapping the same functions; OpenAPI schema; no state.</td><td>Real users asking for it</td></tr></tbody></table></div></div></section><section class="band doc" id="migration"><div class="wrap"><h2 class="sh">Migration guide</h2><p>Ordered and reversible. Each step is one branch and one pull request, so any step can be undone with <code>git revert &lt;merge-commit&gt;</code> without touching the others. Nothing here has been done yet; each step needs the owner's go-ahead.</p>
+<p><strong>Gate before step 1:</strong> the real-data studies and proof audit in the other thread must be finished or paused, and its files saved somewhere durable. Moving files under someone's feet causes merge pain.</p>
+<h3>Step 0. Save the evidence (urgent, outside the repo)</h3>
+<p>The study scripts, specs and 91 MB of downloaded data sit in a temporary scratch folder that macOS can clear on reboot.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>SRC=/private/tmp/claude-501/-Users-medtechnelson-Virtual-Machines-localized-Krisps/43405801-f77a-5d35-bd35-ac535cc0994d/scratchpad
+DEST=&quot;$HOME/Research/krisps-evidence-2026-12-11&quot;
+mkdir -p &quot;$DEST&quot; &amp;&amp; rsync -a --exclude venv &quot;$SRC/&quot; &quot;$DEST/&quot;
+shasum -a 256 $(find &quot;$DEST/data&quot; -type f) &gt; &quot;$DEST/data/SHA256SUMS&quot;</code></pre></div>
+<p>Undo: delete <code>$DEST</code>. Nothing in the repo changes.</p>
+<h3>Step 1. Settle the open branches</h3>
+<ol><li>Discard the placeholder <code>AGENTS.md</code> and the <code>CLAUDE.md</code> symlink change: <code>git restore AGENTS.md CLAUDE.md</code> (or write real rules; template provided).</li><li>Keep <code>.codex/</code> out of git: add it to <code>.gitignore</code> in step 3, and do not use the hook until its two blockers are fixed.</li><li>Merge PR #1 (<code>codex/readme-usage</code>) into <code>main</code>.</li><li>Rebase <code>codex/rsr-grounded-monitoring</code> on <code>main</code>, resolve the <code>README.md</code> overlap, open its PR, merge.</li><li>Tag the result <code>v0.1.0-pre-revamp</code> so there is a fixed point to return to.</li></ol>
+<p>Undo: the tag marks the old state; <code>git revert</code> either merge.</p>
+<h3>Step 2. Record the maths that is already decided</h3>
+<p>Branch <code>docs/decisions</code>. Docs only, no code moves.</p>
+<ol><li>Add D9 (static Route-2 form, approved), D10 (paired-item SEs and direct three-way verdict test, approved), D11 (robust EBCI average coverage, rejected) to <code>RESEARCH_DECISIONS.md</code>, with dates and evidence.</li><li>Create <code>docs/theory/EQUATION_REGISTER.md</code> (template provided): one row per equation with status, decision, code path and tests.</li><li>Commit <code>RSR_NOVELTY.md</code> marked "provisional" if Definition B is still awaiting approval.</li><li>Commit <code>PROTOCOL.md</code> and the <code>.docx</code> (once supplied) under <code>docs/source/</code>.</li></ol>
+<p>Undo: revert the merge.</p>
+<h3>Step 3. Packaging and hygiene</h3>
+<p>Branch <code>chore/packaging</code>.</p>
+<ol><li>Replace <code>pyproject.toml</code> with the template (hatchling, numpy-only core, extras, SPDX licence, dynamic version). Delete <code>__version__</code> literal and read it from <code>importlib.metadata</code>.</li><li>Add <code>LICENSE</code>, <code>CITATION.cff</code>, <code>.zenodo.json</code>, <code>CHANGELOG.md</code>, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code>.</li><li>Replace <code>.gitignore</code> with the short template (keeps <code>.venv</code>, caches, <code>data/raw/</code>, <code>.codex/</code>, <code>.claude/settings.local.json</code>; stops ignoring <code>studies/*/results</code>).</li><li>Delete <code>requirements.txt</code>; run <code>uv lock</code> and commit <code>uv.lock</code>.</li><li>Remove <code>pythonpath = ["src"]</code> from pytest settings.</li><li>Add <code>.pre-commit-config.yaml</code>.</li></ol>
+<p>Check: <code>uv sync --all-extras &amp;&amp; uv run pytest</code> passes; <code>uv build</code> makes a wheel; <code>pip install dist/*.whl</code> in a clean venv then <code>python -c "import krisps"</code>.</p>
+<p>Undo: revert the merge.</p>
+<h3>Step 4. Tests for <code>rsr.py</code> before anything moves</h3>
+<p>Branch <code>test/rsr-core</code>. Write the tests while the code is still in its old place, so the restructure in step 5 is checked by them.</p>
+<div class="scroll"><table class=""><thead><tr><th>Test</th><th>Asserts</th></tr></thead><tbody><tr><td>Route-1 on an exactly linear trajectory</td><td>Recovers the start state to <code>1e-10</code></td></tr><tr><td>Norm-bounded set, zero alteration</td><td>Set collapses to the healthy equilibrium</td></tr><tr><td>Route-2 centred, shared fraction 1, no noise</td><td>Point estimate equals the target</td></tr><tr><td>Route-2 offset-aware, known offset</td><td>True reference inside the set</td></tr><tr><td><code>finite_sample_upper_quantile</code></td><td>Rank <code>ceil((n+1)(1-α))</code>; raises for α out of range</td></tr><tr><td>Split-conformal coverage (hypothesis, 500 seeds)</td><td>Empirical coverage ≥ 1-α minus a binomial margin</td></tr><tr><td><code>is_hurwitz</code></td><td>True for stable, False for marginal and unstable matrices</td></tr><tr><td>Input validation</td><td>Non-finite, wrong shape, non-symmetric shape matrix raise <code>RSRModelError</code></td></tr></tbody></table></div>
+<p>Target: 90% line coverage on <code>rsr.py</code> and <code>monitoring.py</code>; CI fails below it.</p>
+<p>Undo: revert (tests only).</p>
+<h3>Step 5. Restructure the package</h3>
+<p>Branch <code>refactor/package-layout</code>. Pure moves plus re-exports, no behaviour change.</p>
+<ol><li>Split <code>rsr.py</code> into <code>sets.py</code>, <code>routes/route1.py</code>, <code>routes/route2.py</code>, <code>routes/route3.py</code>, <code>calibration.py</code>, <code>errors.py</code>. Keep <code>krisps/rsr.py</code> as a shim that re-exports everything with a <code>DeprecationWarning</code>, for one minor release.</li><li>Split <code>monitoring.py</code> into <code>monitoring/validity.py</code>, <code>evolution.py</code>, <code>continuity.py</code>; mark provisional parts in <code>krisps.experimental</code> if they are still unapproved.</li><li>Move tolerances into <code>_numerics.py</code> with a docstring per constant.</li><li>Move the generic simulator (<code>baselines</code>, <code>domain</code>, <code>evaluation</code>, <code>experiment</code>, <code>interventions</code>, <code>system</code>, <code>workload</code>, <code>reporting</code>, <code>cli</code>) to <code>studies/S0-generic-simulator/</code> with its own tests; drop the <code>krisps-monitor</code> entry point.</li><li>Add <code>py.typed</code>; get <code>mypy --strict src/krisps</code> clean.</li></ol>
+<p>Check: every step-4 test still passes unchanged (imports via the shim).</p>
+<p>Undo: revert the merge; the shim means outside code never broke.</p>
+<h3>Step 6. Studies as locked folders</h3>
+<p>Branch <code>studies/import</code>. One commit per study.</p>
+<ol><li><code>S1-route2-pilot</code>: move <code>rsr_benchmark.py</code>, <code>configs/rsr_route2.yaml</code>, <code>results/route2_pilot/</code>; rerun and confirm the CSVs match byte for byte (seed 42042).</li><li><code>S2-openllm-pairs</code>, <code>S3-llmdrift</code>, <code>S4-gpt4o-timeseries</code>: copy scripts, specs and <code>HYPOTHESES.md</code> from the saved evidence; write <code>DATA.md</code> with licence and checksums; <code>fetch.py</code> downloads, never commits, unlicensed data.</li><li>Add <code>studies/README.md</code> mapping each study to its paper table or figure.</li></ol>
+<p>Check: <code>uv run python studies/S3-llmdrift/run.py</code> reproduces the reported 0.4% error and 58% decided rate from fetched data.</p>
+<p>Undo: revert per study.</p>
+<h3>Step 7. CI, docs site, templates</h3>
+<p>Branch <code>ci/github</code>.</p>
+<ol><li>Add <code>.github/workflows/ci.yml</code>, <code>docs.yml</code>, <code>release.yml</code>.</li><li>Add issue forms, PR template, <code>CODEOWNERS</code>, <code>dependabot.yml</code>.</li><li>Build the MkDocs site; move docs into <code>docs/theory/</code>, <code>docs/decisions/</code>, <code>docs/roadmap/</code>; fix the <code>../../Reference-State-Recovery/</code> link to the public GitHub repo at a pinned tag.</li></ol>
+<p>Undo: revert; disable a workflow from the Actions tab in one click.</p>
+<h3>Step 8. GitHub settings (needs owner, partly irreversible)</h3>
+<div class="scroll"><table class=""><thead><tr><th>Setting</th><th>Value</th><th>Reversible?</th></tr></thead><tbody><tr><td>Description</td><td>"Reference State Recovery: set-valued baselines and capability-continuity verdicts for evolving AI systems." (fixes "Krips")</td><td>Yes</td></tr><tr><td>Topics</td><td><code>reference-state-recovery</code>, <code>model-monitoring</code>, <code>drift-detection</code>, <code>conformal-prediction</code>, <code>llm-evaluation</code>, <code>python</code></td><td>Yes</td></tr><tr><td>Merge</td><td>Squash only; delete branch on merge</td><td>Yes</td></tr><tr><td>Visibility</td><td>Public, when ready for the first release</td><td><strong>Effectively no</strong>: once public, forks and caches may persist</td></tr><tr><td>Branch protection on <code>main</code></td><td>Require PR, CI green, linear history</td><td>Yes (needs public repo or GitHub Pro)</td></tr><tr><td>Pages</td><td>Source: GitHub Actions</td><td>Yes</td></tr><tr><td>Secret scanning, Dependabot alerts</td><td>On</td><td>Yes</td></tr></tbody></table></div>
+<h3>Step 9. First release (irreversible: PyPI and DOIs are permanent)</h3>
+<ol><li>On pypi.org, add a pending trusted publisher: project <code>krisps</code>, owner <code>medtechnelson</code>, repo <code>Krisps</code>, workflow <code>release.yml</code>, environment <code>pypi</code>.</li><li>On zenodo.org, log in with GitHub and switch the <code>Krisps</code> repo on.</li><li>Update <code>CHANGELOG.md</code>, bump version to <code>0.2.0</code>, tag <code>v0.2.0</code>, publish a GitHub release. The workflow publishes to PyPI; Zenodo mints a DOI.</li><li>Put the DOI badge in <code>README.md</code> and the DOI in <code>CITATION.cff</code>.</li></ol>
+<p>Try it on TestPyPI first (the workflow has a manual switch). A PyPI version number can never be reused, even after deletion.</p>
+<h3>README outline</h3>
+<ol><li><strong>Title and one-line claim</strong>: what Krisps does, in plain words. Badges: CI, coverage, PyPI, Python versions, licence, DOI.</li><li><strong>Status box</strong>: research software, <code>0.x</code>; which equations are approved and which are provisional (link to the register). Honest scope: tested on LLM benchmark data; no evidence yet for cloud or agent telemetry.</li><li><strong>What problem it solves</strong>: reference validity, controlled reference evolution, capability continuity, in three short paragraphs with one diagram.</li><li><strong>Install</strong>: <code>pip install krisps</code>; extras <code>[studies]</code>, <code>[cli]</code>.</li><li><strong>Quick start</strong>: 15 lines that build a reference set from a cohort and get a three-way verdict for a new model version, with printed output.</li><li><strong>Concepts</strong>: reference set, route 1/2/3, miscoverage budget, verdict classes (continuous, degraded, undecided), each linked to its equation.</li><li><strong>Results at a glance</strong>: the three studies in one table (wins, ties and losses as reported), linked to <code>studies/</code>.</li><li><strong>Reproduce the paper</strong>: three commands; link to the reproducibility guide.</li><li><strong>Documentation</strong>: link to the MkDocs site.</li><li><strong>How it relates to other methods</strong>: SPC, CUSUM, change-point, ADWIN, Page-Hinkley, conformal prediction; what Krisps adds and does not.</li><li><strong>Citing</strong>: BibTeX from <code>CITATION.cff</code>, software DOI, paper DOI.</li><li><strong>Contributing and maths-first rule</strong>: link to <code>CONTRIBUTING.md</code>.</li><li><strong>Licence</strong>: code licence; data sources keep their own licences.</li><li><strong>Acknowledgements and related repo</strong>: link to <code>reference-state-recovery</code>.</li></ol></div></section><section class="band doc" id="repro"><div class="wrap"><h2 class="sh">Reproducibility</h2><p>Goal: a reviewer with a clean machine reproduces every number, table and figure in the paper from one tagged commit, without contacting the authors.</p>
+<h3>What a reviewer runs</h3>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>git clone https://github.com/medtechnelson/Krisps &amp;&amp; cd Krisps
+git checkout v1.0.0-paper           # the tag cited in the paper
+uv sync --frozen --extra studies    # exact versions from uv.lock
+make reproduce                      # fetch → run → verify → figures</code></pre></div>
+<p><code>make reproduce</code> runs, for each study <code>S1</code>…<code>S4</code>:</p>
+<ol><li><code>fetch.py</code>: downloads raw data to <code>data/raw/&lt;study&gt;/</code>, checks SHA-256 against <code>DATA.md</code>, stops on mismatch.</li><li><code>run.py --config config.yaml</code>: writes <code>results/</code> and <code>manifest.json</code>.</li><li><code>verify.py</code>: compares the new results with the committed ones (exact for integers and counts; <code>rtol=1e-9</code> for floats) and fails loudly.</li><li><code>paper/Makefile</code>: rebuilds every figure and table from <code>results/</code>.</li></ol>
+<p>Expected time and hardware are listed per study in <code>studies/README.md</code>.</p>
+<h3>Rules every study follows</h3>
+<div class="scroll"><table class=""><thead><tr><th>Rule</th><th>How it is enforced</th></tr></thead><tbody><tr><td>Hypotheses written before results</td><td><code>HYPOTHESES.md</code> committed in an earlier commit than <code>results/</code>; the paper cites both SHAs.</td></tr><tr><td>No re-tuning on test data to win</td><td>Configs are frozen in <code>config.yaml</code>; any change after first results is a new study ID or a logged deviation.</td></tr><tr><td>Every constant written down</td><td>Nothing numeric inside <code>run.py</code> except through <code>config.yaml</code>; the config hash goes in <code>manifest.json</code>.</td></tr><tr><td>Seeds fixed</td><td>One <code>seed</code> in the config; <code>numpy.random.default_rng(seed)</code> passed down; no global RNG.</td></tr><tr><td>Model families kept together</td><td>Group splits (<code>GroupKFold</code> by base model) declared in the config and checked by a test.</td></tr><tr><td>Losses reported</td><td>The results table includes ties and losses against every baseline.</td></tr><tr><td>Environment pinned</td><td><code>uv.lock</code> plus Python version in <code>manifest.json</code>; <code>BLAS</code> threads set to 1 for bit-stable runs.</td></tr><tr><td>Data provenance</td><td><code>DATA.md</code>: source URL, retrieval date, revision or version, licence, SHA-256, whether it may be redistributed.</td></tr></tbody></table></div>
+<h3>manifest.json (written automatically by run.py)</h3>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>{
+  &quot;study&quot;: &quot;S3-llmdrift&quot;,
+  &quot;git_commit&quot;: &quot;&lt;sha&gt;&quot;,
+  &quot;git_dirty&quot;: false,
+  &quot;config_sha256&quot;: &quot;&lt;hash of config.yaml&gt;&quot;,
+  &quot;data&quot;: [{&quot;path&quot;: &quot;data/raw/S3/ARC_EVAL.csv&quot;, &quot;sha256&quot;: &quot;&lt;hash&gt;&quot;}],
+  &quot;python&quot;: &quot;3.12.x&quot;,
+  &quot;packages&quot;: {&quot;krisps&quot;: &quot;1.0.0&quot;, &quot;numpy&quot;: &quot;2.x&quot;, &quot;scipy&quot;: &quot;1.x&quot;},
+  &quot;seed&quot;: 20261211,
+  &quot;started_utc&quot;: &quot;...&quot;,
+  &quot;finished_utc&quot;: &quot;...&quot;
+}</code></pre></div>
+<h3>Data sources and what may be shipped</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Study</th><th>Source</th><th>Licence</th><th>Ship raw data?</th></tr></thead><tbody><tr><td>S1 Route-2 pilot</td><td>Synthetic, generated from seed 42042</td><td>Yours</td><td>Yes (generated)</td></tr><tr><td>S2 Open LLM pairs</td><td>Hugging Face Open LLM Leaderboard "contents" dataset</td><td>Not stated</td><td><strong>No</strong>: fetch script with pinned dataset revision</td></tr><tr><td>S3 LLMDrift</td><td>Chen, Zaharia and Zou, GPT-3.5/GPT-4 March vs June 2023</td><td>Apache-2.0</td><td>Yes, with the licence and notice</td></tr><tr><td>S4 GPT-4o time series</td><td>OSF project PFYQ4</td><td>Not stated</td><td><strong>No</strong>: fetch script; ask the authors for permission to mirror</td></tr><tr><td>Planned</td><td>Epoch AI benchmark data</td><td>CC BY 4.0</td><td>Yes, with attribution</td></tr></tbody></table></div>
+<p>If a source disappears, the Zenodo deposit holds your derived tables (scores and verdicts), which are enough to rebuild every figure, though not to rerun from raw data.</p>
+<h3>Archiving</h3>
+<div class="scroll"><table class=""><thead><tr><th>What</th><th>Where</th><th>When</th></tr></thead><tbody><tr><td>Code at the paper's tag</td><td>Zenodo via GitHub release (software DOI)</td><td>At submission</td></tr><tr><td>Derived results, manifests, figures</td><td>Same Zenodo deposit, or a separate data deposit</td><td>At submission</td></tr><tr><td>Pre-registrations</td><td>Commit SHAs cited in the paper; optionally OSF registration</td><td>Before running each study</td></tr><tr><td>Manuscript</td><td>arXiv, with code and data DOIs in the availability statement</td><td>At submission</td></tr></tbody></table></div>
+<h3>Checklist before submission</h3>
+<ul><li class="task"><code>make reproduce</code> passes on a clean macOS and a clean Ubuntu runner (CI job <code>reproduce</code>, manual trigger).</li><li class="task">Every number in the paper has a <code>% source: studies/Sx/results/&lt;file&gt;</code> comment in the LaTeX.</li><li class="task"><code>EQUATION_REGISTER.md</code> shows every equation in the paper as approved.</li><li class="task">Every study has <code>HYPOTHESES.md</code> older than its <code>results/</code>.</li><li class="task">Data licences confirmed; unlicensed data not redistributed.</li><li class="task">Software DOI and data DOI in the paper's availability statement and in <code>CITATION.cff</code>.</li><li class="task">Negative results (S1 accuracy tie, S4 tie, Route-2 not beating the healthy average in the source paper) stated in the paper.</li></ul></div></section>
+
+<section class="band tpl" id="templates"><div class="wrap">
+<h2 class="sh">Templates</h2>
+<p>27 ready-to-adapt files for the target layout. They are drafts: check each action's current major version and replace the licence choice before committing.</p>
+<label for="tsel">File</label>
+<select id="tsel"><option value="0">.github/CODEOWNERS</option><option value="1">.github/ISSUE_TEMPLATE/bug_report.yml</option><option value="2">.github/ISSUE_TEMPLATE/config.yml</option><option value="3">.github/ISSUE_TEMPLATE/math_issue.yml</option><option value="4">.github/PULL_REQUEST_TEMPLATE.md</option><option value="5">.github/dependabot.yml</option><option value="6">.github/workflows/ci.yml</option><option value="7">.github/workflows/docs.yml</option><option value="8">.github/workflows/release.yml</option><option value="9">.gitignore</option><option value="10">.pre-commit-config.yaml</option><option value="11">.zenodo.json</option><option value="12">AGENTS.md</option><option value="13">CHANGELOG.md</option><option value="14">CITATION.cff</option><option value="15">CONTRIBUTING.md</option><option value="16">EQUATION_REGISTER.md</option><option value="17">Makefile</option><option value="18">SECURITY.md</option><option value="19">pyproject.toml</option><option value="20">studies/_template/DATA.md</option><option value="21">studies/_template/HYPOTHESES.md</option><option value="22">studies/_template/README.md</option><option value="23">studies/_template/config.yaml</option><option value="24">studies/_template/fetch.py</option><option value="25">studies/_template/run.py</option><option value="26">studies/_template/verify.py</option></select>
+<div class="tf" data-k="0" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>*                         @medtechNelson
+/src/krisps/              @medtechNelson
+/docs/theory/             @medtechNelson
+</code></pre></div></div><div class="tf" data-k="1" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>name: Bug report
+description: The code does something different from what the docs or equations say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include a minimal script. }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: krisps version, placeholder: &quot;python -c &#x27;import krisps; print(krisps.__version__)&#x27;&quot; }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Python and OS }
+</code></pre></div></div><div class="tf" data-k="2" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/medtechnelson/Krisps/security/advisories/new
+    about: Report privately, not as a public issue.
+</code></pre></div></div><div class="tf" data-k="3" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>name: Maths issue
+description: An equation, proof, assumption or guarantee looks wrong or is missing.
+labels: [maths]
+body:
+  - type: input
+    id: eq
+    attributes: { label: Equation ID, description: From docs/theory/EQUATION_REGISTER.md }
+  - type: textarea
+    id: claim
+    attributes: { label: What is claimed }
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes: { label: Why it fails, description: Counterexample, missing assumption or reference. }
+    validations: { required: true }
+</code></pre></div></div><div class="tf" data-k="4" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>## What changes
+
+&lt;!-- One or two sentences. --&gt;
+
+## Maths traceability
+
+- Equation IDs touched (from docs/theory/EQUATION_REGISTER.md):
+- Status of each: approved / provisional
+- Decision record (D-number), if this changes or adds an equation:
+
+No new equation, constant or assumption enters the code without an approved row in the register.
+
+## Evidence
+
+- [ ] Tests added or updated for every behaviour change
+- [ ] `uv run pytest` passes locally
+- [ ] Study results unchanged, or the change is logged in the study&#x27;s README as a deviation
+- [ ] CHANGELOG.md updated under &quot;Unreleased&quot;
+</code></pre></div></div><div class="tf" data-k="5" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: &quot;/&quot;
+    schedule: { interval: monthly }
+  - package-ecosystem: uv
+    directory: &quot;/&quot;
+    schedule: { interval: monthly }
+</code></pre></div></div><div class="tf" data-k="6" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: &quot;${{ github.workflow }}-${{ github.ref }}&quot;, cancel-in-progress: true }
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7          # pin to a full SHA once settled
+      - uses: astral-sh/setup-uv@v10
+        with: { enable-cache: true }
+      - run: uv sync --frozen --extra dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: [&quot;3.11&quot;, &quot;3.12&quot;, &quot;3.13&quot;]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with: { python-version: &quot;${{ matrix.python }}&quot;, enable-cache: true }
+      - run: uv sync --frozen --extra dev --no-editable   # test the installed package
+      - run: uv run pytest
+        env: { OMP_NUM_THREADS: &quot;1&quot;, OPENBLAS_NUM_THREADS: &quot;1&quot; }
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv build
+      - name: Smoke-test the wheel in a clean venv
+        run: |
+          uv venv /tmp/clean &amp;&amp; . /tmp/clean/bin/activate
+          uv pip install dist/*.whl
+          python -c &quot;import krisps; print(krisps.__version__)&quot;
+
+  reproduce:
+    # Heavy: runs every study end to end. Manual trigger only.
+    if: github.event_name == &#x27;workflow_dispatch&#x27;
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --frozen --extra studies
+      - run: make reproduce
+</code></pre></div></div><div class="tf" data-k="7" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>name: Docs
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --frozen --extra docs
+      - run: uv run mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: &quot;${{ steps.d.outputs.page_url }}&quot; }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v5
+</code></pre></div></div><div class="tf" data-k="8" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>name: Release
+# Publish a GitHub release (tag vX.Y.Z) to build and upload to PyPI.
+# Zenodo mints the DOI from the same GitHub release once the repo is switched on at zenodo.org.
+on:
+  release: { types: [published] }
+  workflow_dispatch:
+    inputs:
+      target: { description: &quot;testpypi or pypi&quot;, default: testpypi, required: true }
+permissions: { contents: read }
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv build
+      - uses: actions/upload-artifact@v5
+        with: { name: dist, path: dist/ }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event.inputs.target || &#x27;pypi&#x27; }}
+      url: https://pypi.org/p/krisps
+    permissions:
+      id-token: write        # trusted publishing: no API token stored anywhere
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { name: dist, path: dist/ }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ github.event.inputs.target == &#x27;testpypi&#x27; &amp;&amp; &#x27;https://test.pypi.org/legacy/&#x27; || &#x27;https://upload.pypi.org/legacy/&#x27; }}
+</code></pre></div></div><div class="tf" data-k="9" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+site/
+.ipynb_checkpoints/
+
+# Raw downloaded data (fetched by studies/*/fetch.py, never committed)
+data/raw/
+
+# Large study outputs (small results/ ARE committed)
+studies/*/results/large/
+
+# Local agent and editor settings
+.codex/
+.claude/settings.local.json
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets
+.env
+.envrc
+</code></pre></div></div><div class="tf" data-k="10" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0          # update with `pre-commit autoupdate`
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=2000]
+      - id: detect-private-key
+</code></pre></div></div><div class="tf" data-k="11" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>{
+  &quot;title&quot;: &quot;Krisps: Reference State Recovery for evolving AI systems&quot;,
+  &quot;upload_type&quot;: &quot;software&quot;,
+  &quot;description&quot;: &quot;Python library and locked studies for set-valued reference baselines and capability-continuity verdicts.&quot;,
+  &quot;creators&quot;: [{ &quot;name&quot;: &quot;Igbiriki, Nelson Dorbo&quot; }],
+  &quot;license&quot;: &quot;Apache-2.0&quot;,
+  &quot;keywords&quot;: [&quot;reference state recovery&quot;, &quot;drift detection&quot;, &quot;model monitoring&quot;, &quot;conformal prediction&quot;],
+  &quot;related_identifiers&quot;: [
+    { &quot;identifier&quot;: &quot;https://github.com/medtechnelson/reference-state-recovery&quot;, &quot;relation&quot;: &quot;isDerivedFrom&quot;, &quot;scheme&quot;: &quot;url&quot; }
+  ]
+}
+</code></pre></div></div><div class="tf" data-k="12" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Rules for coding agents (CLAUDE.md links here)
+
+## The maths rule
+- Do not invent equations, redefine RSR or fill a mathematical gap silently.
+- Implement only equations marked `approved` in docs/theory/EQUATION_REGISTER.md.
+- If something is missing, stop and ask; record the answer in docs/decisions/.
+
+## Commands
+- Install: `uv sync --extra dev`
+- Test: `uv run pytest`
+- Lint: `uv run ruff check . &amp;&amp; uv run ruff format --check . &amp;&amp; uv run mypy`
+- Build: `uv build`
+
+## Engineering
+- Keep diffs scoped; no unrelated refactors.
+- Add or update tests for every behaviour change.
+- Never commit secrets, raw data without a redistribution licence, build artefacts or VM images.
+- Study configs are frozen once results exist; changes are logged deviations.
+
+## Agent split
+- Codex: implementation on a dedicated branch or worktree.
+- Claude: diff review only; do not edit files unless asked.
+- Copilot: docs, triage and cleanup outside active Codex files.
+</code></pre></div></div><div class="tf" data-k="13" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Changelog
+
+All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions follow [SemVer](https://semver.org/); `0.x` means the API and equations may still change.
+Each entry that touches maths names its equation ID and decision.
+
+## [Unreleased]
+
+### Added
+- Packaging for PyPI (`krisps`), CI on Linux and macOS for Python 3.11–3.13.
+- Tests for `rsr.py` route functions and the split-conformal quantile.
+- Equation register and decisions D9–D11.
+
+### Changed
+- Package split into `sets`, `routes`, `calibration`, `monitoring`; `krisps.rsr` kept as a deprecated shim.
+- Core install now needs numpy only; study dependencies moved to the `studies` extra.
+
+### Removed
+- `krisps-monitor` entry point (it ran the generic simulator, not RSR). The simulator lives in `studies/S0-generic-simulator/`.
+
+## [0.1.0] - 2026-12-11
+- Initial research code: RSR core (`rsr.py`), provisional monitoring layer (`monitoring.py`), Route-2 pilot.
+</code></pre></div></div><div class="tf" data-k="14" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>cff-version: 1.2.0
+message: &quot;If you use Krisps, please cite the software and the paper below.&quot;
+title: &quot;Krisps: Reference State Recovery for evolving AI systems&quot;
+type: software
+authors:
+  - family-names: Igbiriki
+    given-names: Nelson Dorbo
+    # orcid: &quot;https://orcid.org/0000-0000-0000-0000&quot;
+repository-code: &quot;https://github.com/medtechnelson/Krisps&quot;
+license: Apache-2.0
+version: 0.2.0
+date-released: 2026-12-31          # set at release
+# doi: 10.5281/zenodo.XXXXXXX      # concept DOI, filled after the first Zenodo release
+keywords: [reference state recovery, drift detection, model monitoring, conformal prediction]
+references:
+  - type: software
+    title: &quot;Reference State Recovery: Set-Valued Estimation of an Unobserved Counterfactual Baseline&quot;
+    authors:
+      - family-names: Igbiriki
+        given-names: Nelson Dorbo
+    repository-code: &quot;https://github.com/medtechnelson/reference-state-recovery&quot;
+# preferred-citation:   # add once the paper has a DOI or arXiv ID
+#   type: article
+#   title: &quot;...&quot;
+#   authors: [...]
+#   doi: &quot;...&quot;
+</code></pre></div></div><div class="tf" data-k="15" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Contributing to Krisps
+
+Thank you for helping. Krisps is research software, so it has one rule that
+ordinary projects do not:
+
+&gt; **The maths is the authority and Python is the instrument.** No equation,
+&gt; constant or assumption enters `src/krisps` unless it has an *approved* row in
+&gt; `docs/theory/EQUATION_REGISTER.md` and a decision record in `docs/decisions/`.
+
+## Ways to contribute
+
+- **Report a bug** (code disagrees with docs or equations): use the bug form.
+- **Report a maths issue** (an equation, proof or guarantee looks wrong): use the maths form.
+- **Add a study**: copy `studies/_template/`, write `HYPOTHESES.md` and commit it
+  *before* you run anything, then open a PR.
+- **Improve docs or examples**: always welcome.
+
+## Set up
+
+```bash
+git clone https://github.com/medtechnelson/Krisps &amp;&amp; cd Krisps
+uv sync --extra dev          # creates .venv from uv.lock
+uv run pre-commit install
+uv run pytest
+```
+
+## Proposing a new equation
+
+1. Open a maths issue with the statement, assumptions and what it guarantees.
+2. Add a row to the register with status `provisional` and a decision draft.
+3. The maintainer approves or rejects it; the decision is recorded with date and reasons.
+4. Only then implement it, citing the equation ID in the docstring, with tests
+   that check the stated guarantee on known-truth data.
+
+Provisional equations may be implemented under `krisps.experimental` for
+exploration, never in the stable API.
+
+## Code style
+
+- ruff for lint and format, mypy strict for `src/krisps`, numpy-style docstrings.
+- No magic numbers: tolerances live in `krisps/_numerics.py`; study constants in the study&#x27;s `config.yaml`.
+- Every behaviour change needs a test. Coverage must stay at or above 90%.
+- Keep pull requests small and scoped; no unrelated refactors.
+
+## Studies and data
+
+- Do not commit raw data whose licence does not allow redistribution. Write a `fetch.py` with checksums instead.
+- Report results honestly, including ties and losses.
+- Never retune a study on its test data. Changes after first results become a new study ID or a logged deviation.
+
+## Releases (maintainer)
+
+Update `CHANGELOG.md`, bump `src/krisps/__about__.py`, tag `vX.Y.Z`, publish a
+GitHub release. CI publishes to PyPI and Zenodo mints a DOI.
+</code></pre></div></div><div class="tf" data-k="16" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Equation register
+
+The single source of truth for which mathematics Krisps implements. Code
+docstrings cite the ID; CI can check that every public function names one.
+
+Status: **approved** (in stable API), **provisional** (only in `krisps.experimental`),
+**rejected** (kept for the record, never implemented).
+
+| ID | Statement (short) | Assumptions | Status | Decision | Code | Tests |
+|---|---|---|---|---|---|---|
+| E1 | Norm-bounded reference set for zero or known forcing offset | Linear stable equilibrium, ‖Δ‖ ≤ ρ | approved (source paper) | D6 | `krisps.routes.norm_bounded_reference_set` | `tests/unit/test_sets.py` |
+| E2 | Route-1 known-basis extrapolation | Known basis, onset known | approved (source paper) | D1 | `krisps.routes.route1.route1_extrapolate` | `tests/unit/test_route1.py` |
+| E3 | Route-2 cohort-centred estimate and set | Exchangeable cohort, shared alteration | approved (source paper) | D3 | `krisps.routes.route2` | `tests/unit/test_route2.py` |
+| E4 | Route-2 offset-aware set with bounded forcing spread | Cohort-calibrated offset bound | approved (source paper) | D3 | `krisps.routes.route2` | `tests/unit/test_route2.py` |
+| E5 | Split-conformal finite-sample quantile | Exchangeable scores | approved (standard) | D4 | `krisps.calibration` | `tests/property/test_coverage.py` |
+| E6 | Reference validity verdict (Definition B) | See RSR_NOVELTY.md | provisional | D8 | `krisps.experimental.validity` | `tests/unit/test_validity.py` |
+| E7 | Gated reference evolution with movement and miscoverage budget | Union bound over updates | provisional | D8 | `krisps.experimental.evolution` | `tests/unit/test_evolution.py` |
+| E8 | Linear capability-gap interval and continuity verdict | Linear capability map | provisional | D8 | `krisps.experimental.continuity` | `tests/unit/test_continuity.py` |
+| E9 | Static Route-2 on score vectors | No dynamics available | approved 2026-12-11 (record as D9) | D9 | `krisps.routes.route2` | to add |
+| E10 | Paired-item SEs + direct three-way verdict (one-sided UMP + TOST), per-unit wrong-verdict ≤ α | Paired items, known τ | approved 2026-12-11 (record as D10) | D10 | `krisps.verdicts` | to add |
+| E11 | Robust EBCI cohort borrowing (average coverage) | Average, not per-unit, guarantee | rejected 2026-12-11 | D11 | none | none |
+</code></pre></div></div><div class="tf" data-k="17" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>STUDIES := S1-route2-pilot S2-openllm-pairs S3-llmdrift S4-gpt4o-timeseries
+
+.PHONY: reproduce fetch run verify figures test
+reproduce: fetch run verify figures
+
+fetch:   ; @for s in $(STUDIES); do uv run python studies/$$s/fetch.py || exit 1; done
+run:     ; @for s in $(STUDIES); do uv run python studies/$$s/run.py --config studies/$$s/config.yaml || exit 1; done
+verify:  ; @for s in $(STUDIES); do uv run python studies/$$s/verify.py || exit 1; done
+figures: ; $(MAKE) -C paper figures
+test:    ; uv run pytest
+</code></pre></div></div><div class="tf" data-k="18" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Security policy
+
+Please report vulnerabilities privately through GitHub:
+https://github.com/medtechnelson/Krisps/security/advisories/new
+
+Do not open a public issue. You will get a reply within 7 days. Krisps does not
+handle credentials or network input in the library core; the CLI and future API
+read local files and should be run only on data you trust.
+</code></pre></div></div><div class="tf" data-k="19" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>[build-system]
+requires = [&quot;hatchling&gt;=1.25&quot;]
+build-backend = &quot;hatchling.build&quot;
+
+[project]
+name = &quot;krisps&quot;
+dynamic = [&quot;version&quot;]
+description = &quot;Reference State Recovery: set-valued reference baselines and capability-continuity verdicts for evolving AI systems.&quot;
+readme = &quot;README.md&quot;
+license = &quot;Apache-2.0&quot;            # or &quot;MIT&quot;: owner&#x27;s choice
+license-files = [&quot;LICENSE&quot;]
+authors = [{ name = &quot;Nelson Dorbo Igbiriki&quot; }]
+requires-python = &quot;&gt;=3.11&quot;
+dependencies = [&quot;numpy&gt;=1.26&quot;]    # the library core needs numpy only
+keywords = [&quot;reference state recovery&quot;, &quot;drift detection&quot;, &quot;model monitoring&quot;,
+            &quot;conformal prediction&quot;, &quot;llm evaluation&quot;, &quot;set-valued estimation&quot;]
+classifiers = [
+  &quot;Development Status :: 3 - Alpha&quot;,
+  &quot;Intended Audience :: Science/Research&quot;,
+  &quot;Programming Language :: Python :: 3&quot;,
+  &quot;Programming Language :: Python :: 3.11&quot;,
+  &quot;Programming Language :: Python :: 3.12&quot;,
+  &quot;Programming Language :: Python :: 3.13&quot;,
+  &quot;Topic :: Scientific/Engineering :: Mathematics&quot;,
+  &quot;Topic :: Scientific/Engineering :: Artificial Intelligence&quot;,
+  &quot;Typing :: Typed&quot;,
+]
+
+[project.optional-dependencies]
+studies = [&quot;scipy&gt;=1.11&quot;, &quot;pandas&gt;=2.1&quot;, &quot;scikit-learn&gt;=1.3&quot;, &quot;PyYAML&gt;=6.0&quot;, &quot;matplotlib&gt;=3.8&quot;]
+cli = [&quot;PyYAML&gt;=6.0&quot;]
+docs = [&quot;mkdocs-material&gt;=9.5&quot;, &quot;mkdocstrings[python]&gt;=0.26&quot;]
+dev = [&quot;pytest&gt;=8&quot;, &quot;pytest-cov&gt;=5&quot;, &quot;hypothesis&gt;=6.100&quot;, &quot;ruff&gt;=0.6&quot;, &quot;mypy&gt;=1.11&quot;, &quot;pre-commit&gt;=3.7&quot;]
+
+[project.scripts]
+krisps = &quot;krisps.cli.main:main&quot;   # stage 2; remove until the CLI exists
+
+[project.urls]
+Homepage = &quot;https://github.com/medtechnelson/Krisps&quot;
+Documentation = &quot;https://medtechnelson.github.io/Krisps&quot;
+Issues = &quot;https://github.com/medtechnelson/Krisps/issues&quot;
+Changelog = &quot;https://github.com/medtechnelson/Krisps/blob/main/CHANGELOG.md&quot;
+
+[tool.hatch.version]
+path = &quot;src/krisps/__about__.py&quot;  # holds __version__ = &quot;0.2.0&quot;; __init__ imports it
+
+[tool.hatch.build.targets.wheel]
+packages = [&quot;src/krisps&quot;]
+
+[tool.hatch.build.targets.sdist]
+include = [&quot;src/krisps&quot;, &quot;tests&quot;, &quot;README.md&quot;, &quot;LICENSE&quot;, &quot;CITATION.cff&quot;, &quot;CHANGELOG.md&quot;]
+
+[tool.pytest.ini_options]
+testpaths = [&quot;tests&quot;]
+addopts = &quot;-ra --strict-markers --cov=krisps --cov-report=term-missing --cov-fail-under=90&quot;
+# no pythonpath = [&quot;src&quot;]: tests must run against the installed package
+
+[tool.coverage.run]
+branch = true
+source = [&quot;krisps&quot;]
+
+[tool.ruff]
+line-length = 100
+target-version = &quot;py311&quot;
+
+[tool.ruff.lint]
+select = [&quot;E&quot;, &quot;F&quot;, &quot;W&quot;, &quot;I&quot;, &quot;B&quot;, &quot;UP&quot;, &quot;NPY&quot;, &quot;RUF&quot;, &quot;D&quot;]
+ignore = [&quot;D105&quot;, &quot;D107&quot;]
+
+[tool.ruff.lint.pydocstyle]
+convention = &quot;numpy&quot;
+
+[tool.ruff.lint.per-file-ignores]
+&quot;tests/**&quot; = [&quot;D&quot;]
+&quot;studies/**&quot; = [&quot;D&quot;]
+
+[tool.mypy]
+strict = true
+packages = [&quot;krisps&quot;]
+</code></pre></div></div><div class="tf" data-k="20" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Data provenance for Sx
+
+| File | Source URL | Version / revision | Retrieved | Licence | May we redistribute? | SHA-256 |
+|---|---|---|---|---|---|---|
+| raw/example.csv | https://… | commit or dataset revision | YYYY-MM-DD | e.g. CC BY 4.0 | yes / no | … |
+
+Citation for the data: …
+Attribution text required by the licence: …
+</code></pre></div></div><div class="tf" data-k="21" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Pre-registered hypotheses for Sx
+
+Committed on YYYY-MM-DD, before any results. Do not edit after results exist;
+add a dated &quot;Deviations&quot; note to README.md instead.
+
+- **H1.** … Test: … Decision rule: … α = …
+- **H2.** …
+
+Primary metric: … Baselines: … Splits: grouped by … Seeds: …
+What would count as a failure: …
+</code></pre></div></div><div class="tf" data-k="22" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code># Sx-short-name
+
+**Question.** One sentence.
+**Paper.** Table N / Figure N.
+**Status.** pre-registered | running | complete | superseded.
+
+## Run
+
+```bash
+uv sync --frozen --extra studies
+uv run python studies/Sx-short-name/fetch.py
+uv run python studies/Sx-short-name/run.py --config studies/Sx-short-name/config.yaml
+uv run python studies/Sx-short-name/verify.py
+```
+
+Expected time: … on … Outputs: `results/*.csv`, `manifest.json`.
+
+## Constants
+
+Every constant is in `config.yaml`. Explain each one here: what it is, why this value.
+
+## Deviations from HYPOTHESES.md
+
+None. (Any change after first results is listed here with date and reason.)
+
+## Results (as run)
+
+Wins, ties and losses against every baseline.
+</code></pre></div></div><div class="tf" data-k="23" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>study: Sx-short-name
+seed: 20261211
+data:
+  dir: data/raw/Sx
+splits:
+  method: group_kfold
+  group_by: base_model
+  folds: 5
+  repetitions: 20
+method:
+  miscoverage: 0.10      # alpha; why: …
+  tau: 2.0               # practical-equivalence margin in score points; why: …
+baselines: [naive_point, shewhart, cusum, page_hinkley, adwin, pelt]
+</code></pre></div></div><div class="tf" data-k="24" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>&quot;&quot;&quot;Download raw data for this study and verify checksums. Never commit raw data.&quot;&quot;&quot;
+from __future__ import annotations
+
+import hashlib
+import sys
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).parent
+DEST = HERE.parents[1] / &quot;data&quot; / &quot;raw&quot; / HERE.name
+FILES = {
+    # &quot;name.csv&quot;: (&quot;https://…&quot;, &quot;expected_sha256&quot;),
+}
+
+
+def sha256(path: Path) -&gt; str:
+    h = hashlib.sha256()
+    with path.open(&quot;rb&quot;) as f:
+        for chunk in iter(lambda: f.read(1 &lt;&lt; 20), b&quot;&quot;):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def main() -&gt; int:
+    DEST.mkdir(parents=True, exist_ok=True)
+    for name, (url, expected) in FILES.items():
+        target = DEST / name
+        if not target.exists():
+            urllib.request.urlretrieve(url, target)
+        got = sha256(target)
+        if got != expected:
+            print(f&quot;checksum mismatch for {name}: {got} != {expected}&quot;, file=sys.stderr)
+            return 1
+    print(f&quot;ok: {len(FILES)} files in {DEST}&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre></div></div><div class="tf" data-k="25" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>&quot;&quot;&quot;Run this study deterministically: config + raw data -&gt; results/ + manifest.json.&quot;&quot;&quot;
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import platform
+import subprocess
+from datetime import datetime, timezone
+from importlib import metadata
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+HERE = Path(__file__).parent
+
+
+def git(*args: str) -&gt; str:
+    return subprocess.run([&quot;git&quot;, *args], capture_output=True, text=True, check=False).stdout.strip()
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;--config&quot;, type=Path, default=HERE / &quot;config.yaml&quot;)
+    args = parser.parse_args()
+    raw = args.config.read_bytes()
+    config = yaml.safe_load(raw)
+    rng = np.random.default_rng(config[&quot;seed&quot;])  # pass rng down; never use the global RNG
+    started = datetime.now(timezone.utc).isoformat()
+
+    out = HERE / &quot;results&quot;
+    out.mkdir(exist_ok=True)
+    # ... study code: load data, run krisps and baselines, write CSVs to out/ ...
+    _ = rng
+
+    manifest = {
+        &quot;study&quot;: config[&quot;study&quot;],
+        &quot;git_commit&quot;: git(&quot;rev-parse&quot;, &quot;HEAD&quot;),
+        &quot;git_dirty&quot;: bool(git(&quot;status&quot;, &quot;--porcelain&quot;)),
+        &quot;config_sha256&quot;: hashlib.sha256(raw).hexdigest(),
+        &quot;python&quot;: platform.python_version(),
+        &quot;packages&quot;: {p: metadata.version(p) for p in (&quot;krisps&quot;, &quot;numpy&quot;)},
+        &quot;seed&quot;: config[&quot;seed&quot;],
+        &quot;started_utc&quot;: started,
+        &quot;finished_utc&quot;: datetime.now(timezone.utc).isoformat(),
+    }
+    (HERE / &quot;manifest.json&quot;).write_text(json.dumps(manifest, indent=2) + &quot;\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></div></div><div class="tf" data-k="26" hidden><div class="code"><button class="copy" type="button">Copy</button><pre><code>&quot;&quot;&quot;Compare freshly produced results with the committed reference copies.&quot;&quot;&quot;
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).parent
+REFERENCE = HERE / &quot;results&quot; / &quot;reference&quot;   # committed copies
+FRESH = HERE / &quot;results&quot;
+
+
+def main() -&gt; int:
+    failures = 0
+    for ref in sorted(REFERENCE.glob(&quot;*.csv&quot;)):
+        a, b = pd.read_csv(ref), pd.read_csv(FRESH / ref.name)
+        num = a.select_dtypes(&quot;number&quot;).columns
+        same_shape = a.shape == b.shape and list(a.columns) == list(b.columns)
+        close = same_shape and np.allclose(a[num], b[num], rtol=1e-9, atol=0, equal_nan=True)
+        text_same = same_shape and a.drop(columns=num).equals(b.drop(columns=num))
+        ok = close and text_same
+        print((&quot;ok   &quot; if ok else &quot;FAIL &quot;) + ref.name)
+        failures += not ok
+    return 1 if failures else 0
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())
+</code></pre></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Plan for medtechnelson/Krisps. Library first, then CLI, then CI plugins, API later. Every step that edits the repo, pushes or opens a pull request waits for the owner's go-ahead.</div></footer>
+
+<script>
+{
+const sel=document.getElementById('tsel');
+const show=()=>{for(const b of document.querySelectorAll('.tf'))b.hidden=b.dataset.k!==sel.value};
+let saved=null;try{saved=localStorage.getItem('krisps-tpl')}catch(e){}
+if(saved!==null&&sel.querySelector(`option[value="${saved}"]`))sel.value=saved;
+show();
+sel.addEventListener('change',()=>{show();try{localStorage.setItem('krisps-tpl',sel.value)}catch(e){}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  const txt=b.parentElement.querySelector('code').textContent;
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}
+  setTimeout(()=>{b.textContent='Copy'},1600);
+});
+}
+</script>
+</body>
+</html>

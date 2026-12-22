@@ -1,0 +1,93 @@
+{
+ "n_days": 88,
+ "runs": 6930,
+ "fit_mean": 0.6334517045454546,
+ "g_hat": -7.95014094432729e-05,
+ "se_nw": 0.00038207057785249457,
+ "g_U": 0.0005691445566386674,
+ "D_hat": 6.397707510175302e-05,
+ "D_U": 6.493384159750573e-05,
+ "budgets": {
+  "0.02": {
+   "s_g_const": 35.14045731741469,
+   "s_g_rw": 6.160116052880584,
+   "s_g": 6.160116052880584,
+   "H": 7,
+   "C1_eligible": 7,
+   "C1_violations": 0,
+   "C1_rate": 0.0,
+   "C1_pass": true,
+   "worst_abs_drift": 0.018874999999999975,
+   "C2_schedule": {
+    "wrong": 0.09090909090909091,
+    "continuous": 0.0,
+    "undecided": 0.9090909090909091
+   },
+   "C2_never": {
+    "wrong": 0.06818181818181818,
+    "continuous": 0.0,
+    "undecided": 0.9318181818181818
+   },
+   "C2_daily": {
+    "wrong": 0.09090909090909091,
+    "continuous": 0.0,
+    "undecided": 0.9090909090909091
+   },
+   "C2_pass": true
+  },
+  "0.01": {
+   "s_g_const": 17.570228658707347,
+   "s_g_rw": 1.540029013220146,
+   "s_g": 1.540029013220146,
+   "H": 2,
+   "C1_eligible": 2,
+   "C1_violations": 0,
+   "C1_rate": 0.0,
+   "C1_pass": true,
+   "worst_abs_drift": 0.018874999999999975,
+   "C2_schedule": {
+    "wrong": 0.11363636363636363,
+    "continuous": 0.0,
+    "undecided": 0.8863636363636364
+   },
+   "C2_never": {
+    "wrong": 0.13636363636363635,
+    "continuous": 0.0,
+    "undecided": 0.8636363636363636
+   },
+   "C2_daily": {
+    "wrong": 0.11363636363636363,
+    "continuous": 0.0,
+    "undecided": 0.8863636363636364
+   },
+   "C2_pass": false
+  },
+  "0.05": {
+   "s_g_const": 87.85114329353674,
+   "s_g_rw": 38.500725330503656,
+   "s_g": 38.500725330503656,
+   "H": 39,
+   "C1_eligible": 39,
+   "C1_violations": 0,
+   "C1_rate": 0.0,
+   "C1_pass": true,
+   "worst_abs_drift": 0.030232142857142708,
+   "C2_schedule": {
+    "wrong": 0.0,
+    "continuous": 0.20454545454545456,
+    "undecided": 0.7954545454545454
+   },
+   "C2_never": {
+    "wrong": 0.0,
+    "continuous": 0.20454545454545456,
+    "undecided": 0.7954545454545454
+   },
+   "C2_daily": {
+    "wrong": 0.0,
+    "continuous": 0.25,
+    "undecided": 0.75
+   },
+   "C2_pass": true
+  }
+ }
+}

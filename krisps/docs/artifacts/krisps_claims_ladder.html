@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krisps claims ladder</title>
+<meta name="claude:search" content="A one-page claims ladder for Krisps, an RSR-for-AI tool: one headline claim about go/no-go verdicts on model upgrades, followed by extensions ranked by evidence. Each rung shows its status, what test would confirm or kill it, and who would use it first. Reads like a positioning one-pager or evidence map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#3d5a66,#a9c6d1);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe7,#1d4a5c);--hot:#ff2e7e;--hotink:light-dark(#c4004f,#ff6fa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:14px}
+h3{font-size:20px}
+p{margin:0 0 12px;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:40px 0 28px}
+.kick{color:var(--soft);font-size:15px;margin-bottom:10px}
+.lede{font-size:18px;margin-top:14px;max-width:62ch}
+.head{background:var(--ink);color:var(--bg);padding:30px 0 34px}
+.head .q{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,3.2vw,32px);line-height:1.2;max-width:30ch;margin-bottom:22px}
+.verdicts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.v{border:2px solid var(--bg);border-radius:10px;padding:12px 14px}
+.v b{display:block;font-family:"Space Grotesk",sans-serif;font-size:20px}
+.v span{font-size:14px;opacity:.85}
+.v.u{border-color:var(--hot)}
+.v.u b{color:var(--hot)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);padding-top:18px}
+.figs b{display:block;font-family:"Space Grotesk",sans-serif;font-size:34px;line-height:1}
+.figs span{font-size:14px;opacity:.85}
+.head .note{font-size:14px;opacity:.85;margin-top:16px;max-width:90ch}
+@media(max-width:760px){.verdicts,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section{padding:34px 0}
+.ladder{display:grid;gap:12px}
+.rung{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px}
+.rung .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;border:1.5px solid currentColor;white-space:nowrap}
+.s-ok{color:var(--ink)}
+.s-ok .tag{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.s-small .tag{color:var(--ink)}
+.s-exp .tag{color:var(--hotink);border-style:dashed}
+.s-theory .tag{color:var(--soft);border-style:dotted}
+.s-fail .tag{color:var(--hotink);background:color-mix(in srgb,var(--hot) 14%,transparent)}
+.lab{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:2px}
+.rung p{font-size:15px;margin-bottom:8px}
+@media(max-width:860px){.rung{grid-template-columns:minmax(0,1fr);gap:8px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px;max-width:70ch}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.box.hot{border:2px solid var(--hot)}
+.key{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;color:var(--soft);margin-bottom:16px}
+.key span{display:flex;gap:6px;align-items:center}
+footer{padding:24px 0 40px;color:var(--soft);font-size:14px}
+a{color:inherit}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kick">Krisps · RSR for AI · claims ladder, 12 December 2026</div>
+  <h1>One claim we can defend today. Everything else is an extension with a stated test.</h1>
+  <p class="lede">Krisps stays "RSR for AI". It does one thing as the headline, and can also do several other things, each labelled with how much evidence it has. Nothing below is a new equation or a new number; every figure comes from the pre-registered studies already in the project.</p>
+</header>
+
+<div class="head">
+  <div class="wrap">
+    <div class="kick" style="color:inherit;opacity:.8">The headline claim (rung 0)</div>
+    <p class="q">Before you swap a model version, Krisps tells you, capability by capability, which of four things happened, with the rate of wrong verdicts fixed before you run it.</p>
+    <div class="verdicts">
+      <div class="v"><b>Worse</b><span>the new version lost ground beyond your tolerance</span></div>
+      <div class="v"><b>Better</b><span>it gained beyond your tolerance</span></div>
+      <div class="v"><b>No change</b><span>any change is inside your tolerance</span></div>
+      <div class="v u"><b>Can't tell</b><span>the data you have cannot separate these. Krisps says so instead of guessing</span></div>
+    </div>
+    <div class="figs">
+      <div><b>57.6%</b><span>of capability checks decided at a 10% family error limit (LLMDrift, 2 GPT version changes, 8 tasks)</span></div>
+      <div><b>2.0%</b><span>observed wrong-verdict rate against that 10% limit (95% upper bound 3.9%)</span></div>
+      <div><b>3 of 3</b><span>error levels (1%, 5%, 10%) passed the validity check</span></div>
+      <div><b>38.0%</b><span>decided on Epoch at 10% (266 units; no held-out truth, so no error rate)</span></div>
+    </div>
+    <p class="note">The tolerance (τ = 0.02 in the studies) is set by the user. "No change" relies on the provisional Definition B and its validity tolerance δ, which you approved in outline on 11 December but which is not yet written into RSR_NOVELTY.md. Treat that part as provisional.</p>
+  </div>
+</div>
+
+<section class="wrap">
+  <h2>Why this is the painkiller, not a vitamin</h2>
+  <div class="two">
+    <div>
+      <p><b>The pain.</b> A team pins a model, a new version arrives (a vendor snapshot or their own fine-tune), and someone has to say ship or hold. Today that call is usually a diff of benchmark averages plus judgment. It has two expensive failure modes: shipping a silent regression, or blocking a good upgrade over noise. Neither comes with an error rate.</p>
+      <p><b>The proof that the pain is real</b> is in our own data. GPT-4's HotpotQA score went from 0.012 to 0.378 between March and June 2023, and that jump was read in public as an improvement. Study 5 showed both versions score 0.455 under a lenient reader. The "improvement" was the scorer failing on verbose answers. A team gating on that number would have made a confident, wrong call.</p>
+    </div>
+    <div>
+      <p><b>What makes Krisps distinct</b> (judgment): it is the only thing in the project's evidence that combines a fixed wrong-verdict rate with an explicit "can't tell" outcome and a flag for when the change is in the pipeline rather than the model. Study 5's write-up claims no current drift detector separates scorer effects from capability change. That is our claim, not yet checked against a literature review, so it needs one before it goes in a pitch.</p>
+      <p><b>What we have not shown</b>: that teams feel this pain strongly enough to adopt a new step in CI. No team has been interviewed. Painkiller status is a hypothesis until three to five teams that swap model versions try the verdict on one real upgrade.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>The ladder</h2>
+  <div class="key">
+    <span><span class="tag" style="background:var(--ink);color:var(--card);border-color:var(--ink)">Confirmed</span> pre-registered, real data</span>
+    <span><span class="tag">Confirmed, small</span> real but modest effect</span>
+    <span><span class="tag" style="color:var(--hotink);border-style:dashed">Exploratory</span> post hoc signal</span>
+    <span><span class="tag" style="color:var(--soft);border-style:dotted">Theory only</span> no data yet</span>
+    <span><span class="tag" style="color:var(--hotink)">Failed</span> pre-registered test did not pass</span>
+  </div>
+  <div class="ladder" id="ladder"></div>
+</section>
+
+<section class="wrap">
+  <div class="two">
+    <div class="box hot">
+      <h3 style="margin-bottom:12px">Weak points, stated plainly</h3>
+      <ul>
+        <li>About 42% of checks end as "can't tell" at the 10% level. ARC was undecided at every level because its true gap sits near τ.</li>
+        <li>Observed error (2.0%) is far under the 10% limit. The procedure is conservative, likely from the Bonferroni split across tasks. Safe, but it costs decisions.</li>
+        <li>The proofs have not been reviewed by anyone outside the project.</li>
+        <li>The GPT real-data win observed both versions directly. It tests the verdict machinery, not RSR's ability to recover a reference it cannot see.</li>
+        <li>RSR point estimators did not beat population-average baselines on real data (study 1 tied; the paper's own benchmark found the same). Accuracy of the estimate is not a claim.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="margin-bottom:12px">Do not claim (yet)</h3>
+      <ul>
+        <li>That RSR recovers capability more accurately than simpler methods.</li>
+        <li>That real data validates RSR identification.</li>
+        <li>That fine-tunes preserve a capability structure.</li>
+        <li>That the "never worse" wrapper gives a large gain.</li>
+        <li>That Krisps is the first to flag scorer effects, until a literature check backs it.</li>
+      </ul>
+      <h3 style="margin:18px 0 10px">First user</h3>
+      <p>A team that pins a model version and swaps it in CI. The ask on day one is narrow: run the four-way verdict on their next upgrade, paired items where possible, with the Neyman split where not, and the pipeline flag on.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  Sources: SUMMARY_STUDIES_4_7.md, RESULTS_STUDY4–7.md, RESULTS_LEVELS.md, the maths summary, the reevaluation doc and the decision list in this project. Definition B, δ and the degradation-normalisation result are provisional pending your approval.
+</footer>
+
+<script>
+{
+const R=[
+ {n:"Rung 1",t:"Pipeline-sensitive flag",s:"ok",st:"Confirmed",
+  w:"Separates a change in how the scorer reads outputs (the harness offset) from a change in the model, and reports both verdicts when they disagree.",
+  e:"Study 5, LLMDrift: offset significant in 4 of 8 units, verdict flipped category in 2 of 8. GPT-4 HotpotQA scored 0.455 for both versions under lenient reading.",
+  k:"Confirm: repeat on a second dataset with raw outputs and two scorers fixed in advance. Kill: if the offset is almost never significant there, it is a curiosity, not a feature. Neither scorer is truth; the claim is only that verdicts depend on the harness.",
+  u:"The same CI team, whenever their prompt template, parser or eval harness changes alongside the model."},
+ {n:"Rung 2",t:"Baseline budget rule",s:"ok",st:"Confirmed",
+  w:"Tells you, before the run, how to split a fixed item budget between re-testing the old version and testing the new one. Warns when the old score is a stale estimate.",
+  e:"Study 7: Neyman split decided 40.0% of units, against 33.4% for a 25:75 split and 29.2% for 10:90, all within the same error limit.",
+  k:"Confirm: replicate on another version-pair dataset. Limit: a paired design (same items, both versions) beats any unpaired split, so this matters only when pairing is impossible.",
+  u:"Teams with a capped eval budget who currently spend nearly all of it on the new model."},
+ {n:"Rung 3",t:"Never-worse forecast wrapper",s:"small",st:"Confirmed, small",
+  w:"Sits on top of any forecaster (scaling-law prediction, leaderboard regression, vendor claim) and projects its forecast into the Krisps set.",
+  e:"Study 6: 0 violations in 11,000 test units; RMSE fell 0.5% to 1.3%; coverage 88.5% against nominal 90%.",
+  k:"Confirm a useful gain: show it grows when the set narrows (paired errors, or structure if rung 5 holds). Kill as a selling point: if the gain stays near 1%, keep it as a footnote.",
+  u:"Teams that already forecast benchmark scores and want a guarantee bolted on."},
+ {n:"Rung 4",t:"Reference validity (the monitoring layer)",s:"theory",st:"Theory only",
+  w:"Says whether the stored reference for a capability is still valid, invalid, or undecidable, using Definition B with tolerance δ, so both verdicts carry a guaranteed error rate.",
+  e:"Error calculus comes from the paper (Prop 8(c) with Prop 6(b)). You approved the δ structure on 11 December. No real-data test yet.",
+  k:"Confirm: simulation where the wrong reference sits inside the set, checking both verdicts hold at α; then a real version history. Kill: if δ has to be so wide that 'valid' almost never fires.",
+  u:"Teams running a long-lived monitor on one deployed model."},
+ {n:"Rung 5",t:"Stale-baseline warning (degradation normalisation)",s:"theory",st:"Theory only",
+  w:"Shows that rolling baselines absorb slow degradation: an EWMA baseline keeps only an e^(−λT) share of the pre-change level, and a sliding window of length L forgets it fully after L. A fixed reference does not.",
+  e:"Theorems M and M* in the reevaluation doc, proposed and pending approval. The re-baselining horizon study (Prop 7, OSF daily series) has not been run.",
+  k:"Confirm: run the pre-registered horizon study on the OSF daily series and show a rolling-baseline monitor missing a drift that the fixed reference flags. Kill: if real drifts are abrupt enough that rolling baselines catch them anyway.",
+  u:"Ops teams using rolling-window dashboards for model quality."},
+ {n:"Rung 6",t:"Structural novelty detector",s:"exp",st:"Exploratory",
+  w:"Flags an upgrade that moves capabilities in directions fine-tunes normally leave alone.",
+  e:"Study 4: the strict form failed (no direction unchanged within noise; k̂ = 0). Post hoc, 2 directions carried 1.1% of change energy against 33% for random, spanning the GPQA–MUSR plane. Those two benchmarks are the noisiest and near chance, so 'preserved' may just mean 'insensitive'.",
+  k:"Confirm: new before/after pairs with k = 2 and t fixed in advance from study 4. Kill: if the held-out share drifts toward random, or if per-item data shows the effect is benchmark insensitivity.",
+  u:"Model-evaluation teams triaging many fine-tunes of the same base."},
+ {n:"Rung 7",t:"Active benchmark selection",s:"theory",st:"Theory only",
+  w:"Chooses which benchmarks to run next to decide the most capabilities per item spent.",
+  e:"Prop 6(d) in the paper. Planned on Epoch data; not run.",
+  k:"Confirm: pre-register against random and fixed benchmark orders on Epoch. Kill: if it decides no more units than a fixed order at equal cost.",
+  u:"Teams whose eval runs are expensive enough that order matters."},
+ {n:"Not a claim",t:"Point-estimate recovery (RSR estimator accuracy)",s:"fail",st:"Did not win on real data",
+  w:"Recovering the hidden reference value more accurately than simpler estimators.",
+  e:"Study 1 tied population baselines; the paper's own benchmark found population averages competitive. In simulation, Routes 2 and 3 beat the regression baseline only under conditions; strict Claim A fails with every current assay.",
+  k:"Revisit only after Claim B (posterior with regression prior) has frozen specs and a pre-registered real-data test.",
+  u:"None until then. Keep it out of the pitch."}
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('ladder').innerHTML=R.map(r=>`
+ <div class="rung s-${r.s}">
+  <div><div class="top"><span class="lab" style="margin:0">${esc(r.n)}</span><span class="tag">${esc(r.st)}</span></div>
+   <h3 style="margin-bottom:8px">${esc(r.t)}</h3><p>${esc(r.w)}</p></div>
+  <div><div class="lab">Evidence</div><p>${esc(r.e)}</p></div>
+  <div><div class="lab">Test that confirms or kills it</div><p>${esc(r.k)}</p><div class="lab">First user</div><p>${esc(r.u)}</p></div>
+ </div>`).join('');
+}
+</script>
+</body>
+</html>
