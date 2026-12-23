@@ -8,3 +8,4 @@ Unified research and engineering monorepo for **Reference-State Recovery (RSR)**
 - **[`krisps/`](./krisps)**: Statistical tool for evaluating capability changes in models using set-valued reference states and anchor-based verification.
 - **[`cybref/`](./cybref)**: Research notes and documentation on applying RSR to cyber-physical security, specifically for compromised control systems and host monitoring.
 # Kripset
+# Kripset
